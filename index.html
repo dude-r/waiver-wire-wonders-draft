@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Waiver Wire Wonders Draft</title>
-<meta name="description" content="Waiver Wire Wonders 2026 fantasy football draft. Friday, Sept 4 at 8:00 PM Central. Live online Yahoo draft.">
+<meta name="description" content="Waiver Wire Wonders 2026 fantasy football draft. Friday, Sept 4 at 8:00 PM Central. Live online Yahoo draft, plus the league rules.">
 <meta name="theme-color" content="#0E1712">
-<meta property="og:title" content="The draft is tonight">
-<meta property="og:description" content="Waiver Wire Wonders 2026 draft. Friday, Sept 4 at 8:00 PM Central. Live online Yahoo draft, snake order, 1 minute per pick.">
+<meta property="og:title" content="Waiver Wire Wonders 2026 Draft">
+<meta property="og:description" content="Friday, Sept 4 at 8:00 PM Central. Live online Yahoo snake draft, 1:15 per pick, 12 teams, half PPR.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
 <style>
@@ -25,6 +25,7 @@
   }
   *{box-sizing:border-box}
   img{max-width:100%}
+  [hidden]{display:none!important}
   body{margin:0;background:var(--ground);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;
        background-image:repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.035) 118px 120px);}
   .wrap{max-width:640px;margin:0 auto;padding:40px 20px 56px;display:flex;flex-direction:column;gap:28px}
@@ -38,12 +39,12 @@
   .cell{background:var(--surface);border:1px solid var(--line);padding:16px 6px 12px;text-align:center}
   .cell b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(40px,12vw,64px);line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
   .cell i{display:block;font-style:normal;font-family:var(--display);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:6px}
-  .live{display:none;background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-weight:800;font-size:34px;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:18px}
-  .live.on{display:block}
-  .clock.off{display:none}
+  .banner{font-family:var(--display);font-weight:800;font-size:clamp(26px,7vw,34px);text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:18px}
+  .banner.live{background:var(--accent);color:var(--accent-ink)}
+  .banner.done{background:var(--surface);border:1px solid var(--line);color:var(--text)}
 
-  .cta{display:flex;flex-direction:column;gap:10px}
-  .cta h2,.facts h2{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  section{display:flex;flex-direction:column;gap:10px}
+  h2{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
   .btn{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--line);padding:14px 16px;font-weight:600;font-size:17px}
   .btn:hover,.btn:focus-visible{border-color:var(--accent);outline:none}
   .btn:focus-visible{box-shadow:0 0 0 3px rgba(242,196,37,.45)}
@@ -51,10 +52,13 @@
   .btn .arrow{font-family:var(--display);font-size:20px}
   .note{color:var(--muted);font-size:14px;margin:2px 0 0}
 
-  .facts{border-top:1px solid var(--line);padding-top:20px}
-  .facts dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0}
-  .facts dt{color:var(--muted);font-size:15px}
-  .facts dd{margin:0;font-weight:600}
+  ol.check{margin:0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:8px}
+  ol.check li{padding-left:4px}
+
+  .rules{border-top:1px solid var(--line);padding-top:20px;gap:22px}
+  dl{display:grid;grid-template-columns:minmax(88px,auto) 1fr;gap:8px 18px;margin:0}
+  dt{color:var(--muted);font-size:15px}
+  dd{margin:0;font-weight:600}
   .foot{color:var(--muted);font-size:13px;margin:0}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -64,7 +68,7 @@
 <div class="wrap">
   <header>
     <p class="eyebrow">Waiver Wire Wonders &middot; 2026 Draft</p>
-    <h1>The draft is <span>tonight</span></h1>
+    <h1 id="headline">The draft is <span id="word">tonight</span></h1>
     <p class="when">Friday, Sept 4 &middot; 8:00 PM Central<small id="localtime"></small></p>
   </header>
 
@@ -74,33 +78,86 @@
     <div class="cell"><b id="m">00</b><i>min</i></div>
     <div class="cell"><b id="s">00</b><i>sec</i></div>
   </div>
-  <div class="live" id="live">Draft is live. Get in the room.</div>
+  <div class="banner live" id="liveBanner" hidden>Draft is live. Get in the room.</div>
+  <div class="banner done" id="doneBanner" hidden>Draft complete. Season is on.</div>
 
-  <section class="cta">
+  <section id="roomSection">
+    <h2 id="roomHeading">Where to go</h2>
+    <a class="btn primary" id="roomLink" href="https://football.fantasysports.yahoo.com/f1/820892/draft" target="_blank" rel="noopener">Open Draft Central <span class="arrow">&rarr;</span></a>
+    <a class="btn" href="https://football.fantasysports.yahoo.com/f1/820892" target="_blank" rel="noopener">League home <span class="arrow">&rarr;</span></a>
+  </section>
+
+  <section id="prepSection">
+    <h2>Before you join</h2>
+    <ol class="check">
+      <li>Log in to Yahoo about ten minutes early. The draft room opens before the first pick.</li>
+      <li>Set your pre-draft queue. On a 1:15 clock, autopick will take over faster than you think.</li>
+      <li>Check the roster slots below. There is a W/R flex and a Q/W/R/T flex that can hold a second QB.</li>
+    </ol>
+  </section>
+
+  <section id="calSection">
     <h2>Add it to your calendar</h2>
-    <a class="btn primary" id="gcal" href="#" target="_blank" rel="noopener">Google Calendar <span class="arrow">&rarr;</span></a>
+    <a class="btn" href="draft.ics" download>Apple Calendar (.ics file) <span class="arrow">&darr;</span></a>
+    <a class="btn" id="gcal" href="#" target="_blank" rel="noopener">Google Calendar <span class="arrow">&rarr;</span></a>
     <a class="btn" id="ocal" href="#" target="_blank" rel="noopener">Outlook <span class="arrow">&rarr;</span></a>
     <a class="btn" id="ycal" href="#" target="_blank" rel="noopener">Yahoo Calendar <span class="arrow">&rarr;</span></a>
-    <p class="note">iPhone users: the Google Calendar button works if you use Google Calendar on your phone. Otherwise, tap the date in the text message you got and add it from there.</p>
+    <p class="note">On iPhone, tap the .ics file and Apple Calendar will offer to add it. It includes a 30 minute reminder.</p>
   </section>
 
-  <section class="cta">
-    <h2>When it starts</h2>
-    <a class="btn" href="https://football.fantasysports.yahoo.com/f1/820892" target="_blank" rel="noopener">Open the league on Yahoo <span class="arrow">&rarr;</span></a>
-    <p class="note">Log in a few minutes early. The draft room opens before the first pick.</p>
+  <section class="rules">
+    <div>
+      <h2>The draft</h2>
+      <dl>
+        <dt>Format</dt><dd>Live online Yahoo draft, snake order</dd>
+        <dt>Clock</dt><dd>1 minute 15 seconds per pick</dd>
+        <dt>Teams</dt><dd>12</dd>
+        <dt>Entry</dt><dd>$50 per team</dd>
+      </dl>
+    </div>
+
+    <div>
+      <h2>Scoring</h2>
+      <dl>
+        <dt>Type</dt><dd>Head to head, fractional points on</dd>
+        <dt>Receptions</dt><dd>0.5 per catch (half PPR)</dd>
+        <dt>Passing TD</dt><dd>5 points</dd>
+        <dt>Interception</dt><dd>Minus 3 points</dd>
+        <dt>Rush att</dt><dd>0.25 points each</dd>
+      </dl>
+      <p class="note">Passing touchdowns, interceptions and rush attempts are all off Yahoo default. Value quarterbacks who protect the ball and running backs who get volume.</p>
+    </div>
+
+    <div>
+      <h2>Rosters</h2>
+      <dl>
+        <dt>Starters</dt><dd>QB, WR, WR, RB, RB, TE, W/R, Q/W/R/T, K, DEF</dd>
+        <dt>Bench</dt><dd>5 spots, plus 2 IR</dd>
+      </dl>
+    </div>
+
+    <div>
+      <h2>In season</h2>
+      <dl>
+        <dt>Waivers</dt><dd>Weekly rolling list by standings, 2 day claim period, runs Tuesday</dd>
+        <dt>Adds</dt><dd>6 per week, 55 for the season</dd>
+        <dt>Trades</dt><dd>Commissioner review, 2 day reject window, no draft pick trades</dd>
+        <dt>Deadline</dt><dd>November 28, 2026</dd>
+      </dl>
+    </div>
+
+    <div>
+      <h2>Playoffs</h2>
+      <dl>
+        <dt>Field</dt><dd>6 teams, Weeks 14 through 16</dd>
+        <dt>Byes</dt><dd>Seeds 1 and 2</dd>
+        <dt>Bracket</dt><dd>Fixed, no reseeding. Seed 1 plays the 4 v 5 winner, seed 2 plays the 3 v 6 winner</dd>
+        <dt>Tiebreak</dt><dd>Best regular season record, then record against opponent wins</dd>
+      </dl>
+    </div>
   </section>
 
-  <section class="facts">
-    <h2>Draft details</h2>
-    <dl>
-      <dt>Format</dt><dd>Live online Yahoo draft, snake order</dd>
-      <dt>Clock</dt><dd>1 minute per pick</dd>
-      <dt>Teams</dt><dd>12</dd>
-      <dt>League</dt><dd>Waiver Wire Wonders (ID 820892)</dd>
-    </dl>
-  </section>
-
-  <p class="foot">Time shown is 8:00 PM Central. Your phone's local time is listed under the date.</p>
+  <p class="foot">Times shown are Central. Your own time zone is listed under the date. Settings pulled from the Yahoo league on Sept 4, 2026.</p>
 </div>
 
 <script>
@@ -108,38 +165,82 @@
   var start = new Date("2026-09-05T01:00:00Z");            // 8:00 PM Central (CDT), Sept 4, 2026
   var end   = new Date("2026-09-05T03:30:00Z");            // estimated finish
   var title = "Waiver Wire Wonders Fantasy Draft";
-  var desc  = "Live online Yahoo draft. Snake order, 1 minute per pick, 12 teams. Log in a few minutes early. League: https://football.fantasysports.yahoo.com/f1/820892";
+  var desc  = "Live online Yahoo draft. Snake order, 1:15 per pick, 12 teams, half PPR. Log in a few minutes early. League: https://football.fantasysports.yahoo.com/f1/820892";
   var loc   = "Yahoo Fantasy Football (online)";
   function z(d){ return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""); }
   var q = encodeURIComponent;
+  function el(id){ return document.getElementById(id); }
 
-  document.getElementById("gcal").href =
+  el("gcal").href =
     "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+q(title)+"&dates="+z(start)+"/"+z(end)+"&details="+q(desc)+"&location="+q(loc);
-  document.getElementById("ocal").href =
+  el("ocal").href =
     "https://outlook.live.com/calendar/0/deeplink/compose?subject="+q(title)+"&startdt="+q(start.toISOString())+"&enddt="+q(end.toISOString())+"&body="+q(desc)+"&location="+q(loc)+"&path=%2Fcalendar%2Faction%2Fcompose&rru=addevent";
-  document.getElementById("ycal").href =
+  el("ycal").href =
     "https://calendar.yahoo.com/?v=60&title="+q(title)+"&st="+z(start)+"&et="+z(end)+"&desc="+q(desc)+"&in_loc="+q(loc);
 
   try{
     var fmt = new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
-    document.getElementById("localtime").textContent = "Your time: " + fmt.format(start);
+    el("localtime").textContent = "Your time: " + fmt.format(start);
   }catch(e){}
 
-  var D=document.getElementById("d"),H=document.getElementById("h"),M=document.getElementById("m"),S=document.getElementById("s");
+  function sameLocalDay(a,b){
+    return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+  }
+  function startWord(now){
+    if(sameLocalDay(now,start)) return now < start ? "tonight" : "live";
+    try{
+      return new Intl.DateTimeFormat(undefined,{weekday:"long"}).format(start);
+    }catch(e){ return "Friday"; }
+  }
+
+  var D=el("d"),H=el("h"),M=el("m"),S=el("s");
   function pad(n){ return (n<10?"0":"")+n; }
-  function tick(){
-    var ms = start - Date.now();
-    if(ms <= 0){
-      document.getElementById("clock").classList.add("off");
-      document.getElementById("live").classList.add("on");
-      return;
+  var shown = null;
+
+  function paint(state, now){
+    if(state === shown) return;
+    shown = state;
+    var pre = state==="pre", live = state==="live", done = state==="done";
+    el("clock").hidden = !pre;
+    el("liveBanner").hidden = !live;
+    el("doneBanner").hidden = !done;
+    el("calSection").hidden = !pre;
+    el("prepSection").hidden = done;
+
+    if(pre){
+      el("word").textContent = startWord(now);
+      el("roomHeading").textContent = "Where to go";
+      el("roomLink").textContent = "Open Draft Central ";
+    } else if(live){
+      el("word").textContent = "live";
+      el("roomHeading").textContent = "Get in the room";
+      el("roomLink").textContent = "Enter the draft room ";
+    } else {
+      el("word").textContent = "done";
+      el("roomHeading").textContent = "The season";
+      el("roomLink").textContent = "See the draft board ";
     }
-    var t = Math.floor(ms/1000);
-    D.textContent = Math.floor(t/86400);
-    H.textContent = pad(Math.floor(t%86400/3600));
-    M.textContent = pad(Math.floor(t%3600/60));
-    S.textContent = pad(t%60);
-    setTimeout(tick, 1000 - (Date.now()%1000));
+    var arrow = document.createElement("span");
+    arrow.className = "arrow";
+    arrow.innerHTML = "&rarr;";
+    el("roomLink").appendChild(arrow);
+  }
+
+  function tick(){
+    var now = new Date();
+    var state = now < start ? "pre" : (now < end ? "live" : "done");
+    paint(state, now);
+
+    if(state === "pre"){
+      var t = Math.floor((start - now)/1000);
+      D.textContent = Math.floor(t/86400);
+      H.textContent = pad(Math.floor(t%86400/3600));
+      M.textContent = pad(Math.floor(t%3600/60));
+      S.textContent = pad(t%60);
+      setTimeout(tick, 1000 - (Date.now()%1000));
+    } else if(state === "live"){
+      setTimeout(tick, 30000);
+    }
   }
   tick();
 })();
