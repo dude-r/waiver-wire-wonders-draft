@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Waiver Wire Wonders//Draft 2026//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:draft-2026@waiver-wire-wonders
+DTSTAMP:20260904T193000Z
+DTSTART:20260905T010000Z
+DTEND:20260905T033000Z
+SUMMARY:Waiver Wire Wonders Fantasy Draft
+DESCRIPTION:Yahoo live snake draft. 1 min per pick. 12 teams. Half PPR.
+LOCATION:Yahoo Fantasy Football (online)
+URL:https://football.fantasysports.yahoo.com/f1/820892/draft
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Draft starts in 30 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR
