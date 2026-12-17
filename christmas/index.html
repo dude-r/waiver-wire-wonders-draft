@@ -158,6 +158,21 @@ footer{color:var(--muted);font-size:13px;text-align:center}
 .lane{top:6px;height:46px;transform:translate(-40%,8px)}
 @keyframes fly{0%{transform:translate(-40%,8px);animation-timing-function:steps(52,end)}45%,100%{transform:translate(104%,-2px)}}
 .lane svg{width:120px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.unit{align-items:stretch;gap:6px}
+.cells{gap:3px}
+.flap{width:auto;flex:1;height:50px;font:700 30px/1 var(--body)}
+.unit small{text-align:center;padding-left:.12em}
+#boardlabel{margin-top:-6px}
+@media (max-width:350px){.flap{width:auto;height:42px;font-size:24px}}
+.lane{animation:fly 28s linear infinite;transform:translate(-40%,6px)}
+@keyframes fly{0%{transform:translate(-40%,6px)}64.3%,100%{transform:translate(104%,6px)}}
+.bob{display:block;position:relative;width:120px;border:0;background:none;padding:0;margin:0;pointer-events:auto;cursor:pointer;animation:bob 2.6s ease-in-out infinite alternate;-webkit-tap-highlight-color:transparent}
+@keyframes bob{from{transform:translateY(-4px) rotate(-4deg)}to{transform:translateY(5px) rotate(1deg)}}
+.legA,.legB{animation-duration:.5s}
+.legB{animation-delay:-.25s}
+.ho{position:absolute;left:30px;top:calc(100% + 1px);background:var(--cream);color:#0e3a2c;font:700 13px/1.2 var(--body);padding:4px 10px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.ho.on{opacity:1}
 </style></head><body><div id="root"></div><script id="app">
 (function(){
 var SECS=[
@@ -281,6 +296,18 @@ function boot(){
  var left=cells.length;
  cells.forEach(function(el,i){var n=6+i*3,id=setInterval(function(){n--;if(n>0){setCell(i,String(Math.floor(Math.random()*10)),true);return}clearInterval(id);var tt=boardChars();if(tt){cur[i]=tt[i];setCell(i,tt[i],true)}left--;if(!left){booted=true;tick()}},60)});
 }
+var hoTimer=null;
+function hoho(){
+ var b=document.getElementById('ho');if(b){b.classList.add('on');clearTimeout(hoTimer);hoTimer=setTimeout(function(){b.classList.remove('on')},2400)}
+ try{
+  var syn=window.speechSynthesis;if(!syn||!window.SpeechSynthesisUtterance)return;
+  var u=new SpeechSynthesisUtterance('Ho, ho, ho!');u.lang='en-US';u.pitch=0.35;u.rate=0.75;u.volume=1;
+  var vs=syn.getVoices()||[],pick=null;
+  ['Fred','Aaron','Daniel','Arthur','Alex','Google UK English Male','Microsoft David','Microsoft Guy'].some(function(n){pick=vs.filter(function(v){return v.name.indexOf(n)===0&&/^en/i.test(v.lang)})[0]||null;return !!pick});
+  if(pick)u.voice=pick;
+  syn.cancel();syn.speak(u);
+ }catch(e){}
+}
 function deer(x,y){
  var L='stroke="#6b3d1f" stroke-width="3.2" stroke-linecap="round"',h='';
  function leg(a,b,c,d){return '<line x1="'+(x+a)+'" y1="'+(y+b)+'" x2="'+(x+c)+'" y2="'+(y+d)+'" '+L+'/><circle cx="'+(x+c)+'" cy="'+(y+d)+'" r="1.9" fill="#3a2414"/>'}
@@ -402,6 +429,7 @@ function removeItem(id){
 
 document.addEventListener('click',function(e){
  var el;
+ if(e.target.closest('#santa')){hoho();return}
  if(el=e.target.closest('[data-id]')){var id=el.getAttribute('data-id');setStatus(id,st(id)===2?0:2);return}
  if(el=e.target.closest('[data-set]')){var a=el.getAttribute('data-set').split('|');setStatus(a[0],+a[1]);return}
  if(el=e.target.closest('[data-claim]')){claim(el.getAttribute('data-claim'));return}
@@ -416,7 +444,7 @@ document.addEventListener('submit',function(e){
  var input=f.querySelector('input'),title=input.value.trim().slice(0,120);if(title)addItem(f.getAttribute('data-add'),title,input);
 });
 
-document.getElementById('root').innerHTML='<div id="heroWrap"><canvas id="snow" aria-hidden="true"></canvas><div class="lane" aria-hidden="true"><div class="bob">'+sleigh()+'</div></div><div id="hero"><div><div class="eyebrow">Dec 24 to 26, 2026</div><h1>The Christmas plan</h1></div><div id="board" class="board" role="img" aria-label="Countdown to the Christmas Eve service"></div><div class="biglabel" id="boardlabel">until the Christmas Eve service</div><div class="herorow"><div class="ring" id="ringbox" role="img"></div><div class="stats"><div class="stat"><b>8</b><span>Christmas Eve</span></div><div class="stat"><b>16</b><span>Brunch</span></div></div></div></div></div><nav id="strip" aria-label="Days"></nav><div id="main"></div>';
+document.getElementById('root').innerHTML='<div id="heroWrap"><canvas id="snow" aria-hidden="true"></canvas><div id="hero"><div><div class="eyebrow">Dec 24 to 26, 2026</div><h1>The Christmas plan</h1></div><div id="board" class="board" role="img" aria-label="Countdown to the Christmas Eve service"></div><div class="biglabel" id="boardlabel">until the Christmas Eve service</div><div class="herorow"><div class="ring" id="ringbox" role="img"></div><div class="stats"><div class="stat"><b>8</b><span>Christmas Eve</span></div><div class="stat"><b>16</b><span>Brunch</span></div></div></div></div><div class="lane"><button class="bob" id="santa" type="button" aria-label="Santa in his sleigh. Tap to hear him.">'+sleigh()+'<span class="ho" id="ho" aria-hidden="true">Ho Ho Ho!</span></button></div></div><nav id="strip" aria-label="Days"></nav><div id="main"></div>';
 buildBoard();render();boot();
 setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
 
