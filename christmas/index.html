@@ -111,7 +111,23 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .menu .foot{font-size:13px;opacity:.8}
 footer{color:var(--muted);font-size:13px;text-align:center}
 @media (max-width:380px){.big{font-size:92px}.ring,.ring svg{width:92px;height:92px}.stat b{font-size:21px}}
-</style></head><body><div id="root"></div><script type="application/json" id="state">{"v":1,"s":{}}</script><script id="app">
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:7px 11px;font-size:12px;font-weight:700;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.s1 .seg button[aria-pressed="true"]{background:var(--gold-bg);color:var(--gold)}
+.s2 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.who{border:1px dashed var(--muted);background:none;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--muted)}
+.who.set{border:1px solid var(--pine);background:var(--pine);color:var(--cream)}
+.rm{border:0;background:none;font-size:12px;font-weight:700;color:var(--berry);padding:6px 4px}
+.grp{padding:9px 16px 7px;border-top:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+.item .tbody{padding-top:5px}
+.add{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);margin:0}
+.add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.add button{border:0;border-radius:12px;padding:9px 16px;font-weight:700;background:var(--accent);color:var(--on-accent)}
+.me{border:0;background:none;font-weight:700;font-size:13.5px;color:var(--accent);padding:0;text-decoration:underline}
+</style></head><body><div id="root"></div><script id="app">
 (function(){
 var SECS=[
 {id:'decide',tab:'before',h:'Decide',p:'Settle these first so shopping is one trip.',tasks:[
@@ -164,35 +180,52 @@ var MENUS=[
 {h:'Christmas Eve soup supper',sub:'8 people \u00b7 self-serve',items:['Cheese soup and crackers (Papa)','Vegan minestrone','Warm bread or rolls','Veggie tray with hummus','Cheese and sausage board','Buttered noodles for Cece']},
 {h:'Gin and Tidings',sub:'Per glass',flag:'Recipe not confirmed',items:['2 oz gin','3 oz cranberry juice','Top with club soda','Ice and a lime wedge'],foot:'The amounts are an estimate built from the three ingredients you named. Taste one before the 24th.'},
 {h:'Boxing Day brunch',sub:'16 people \u00b7 late morning',flag:'Proposed menu',items:['Egg bake, assembled the night before','Bacon or sausage','Fruit','Cinnamon rolls or coffee cake','Coffee, juice, optional mimosas','One vegan plate for Lauren']}];
-var LABEL=['To do','In progress','Done'];
+var SHOP=SECS[1];SHOP.tab='shop';SHOP.list=1;SHOP.h='Shopping list';SHOP.p='Tick items off in the store. Add anything missing at the bottom.';
+SHOP.tasks=[['Drink station','Ice bucket'],['Drink station','Gin'],['Drink station','Cranberry juice'],['Drink station','Club soda'],['Drink station','Limes'],['Drink station','Ice'],
+['Christmas Eve','Minestrone ingredients','From your recipe. Add the items at the bottom.'],['Christmas Eve','Bread or rolls'],['Christmas Eve','Veggies for the tray'],['Christmas Eve','Hummus'],['Christmas Eve','Cheese for the board'],['Christmas Eve','Sausage for the board'],['Christmas Eve','Noodles for Cece'],['Christmas Eve','Butter'],
+['Brunch for 16','Eggs'],['Brunch for 16','Egg bake fillings','From your recipe.'],['Brunch for 16','Bacon or sausage'],['Brunch for 16','Fruit'],['Brunch for 16','Cinnamon rolls or coffee cake'],['Brunch for 16','Coffee'],['Brunch for 16','Juice'],['Brunch for 16','Sparkling wine','Optional, for mimosas.'],
+['Wrapping and table','Wrapping paper'],['Wrapping and table','Tape'],['Wrapping and table','Gift tags'],['Wrapping and table','Soup bowls','Only if you are short of 8 matching.']
+].map(function(a,i){return {id:'g'+(i+1),g:a[0],t:a[1],n:a[2],due:'2026-12-22'}});
+TABS.splice(2,0,['shop','Shop','List','']);
+var SEG=['To do','Doing','Done'];
 var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+var BASE='https://jntzdjkofwulehyzsjvz.supabase.co/rest/v1/',KEY='sb_publishable_6XBSr2DdQf_uPJ20CEoacg_va6OO9BI';
+var OFFLINE='Saving is not connected right now. Changes will not be shared until it reconnects.';
 
-var state={v:1,s:{}};
-try{var raw=JSON.parse(document.getElementById('state').textContent);if(raw&&raw.s)state.s=raw.s}catch(e){}
-var tab='all',hideDone=false,msg='',openSec={},popId='';
+var S={},W={},ITEMS={},ORDER=[],pending={},adding=false;
+var tab='all',hideDone=false,msg='',openSec={},popId='',me='';
 try{tab=sessionStorage.getItem('xmas-tab')||'all';hideDone=sessionStorage.getItem('xmas-hide')==='1';openSec=JSON.parse(sessionStorage.getItem('xmas-open')||'{}')||{}}catch(e){}
+try{me=(localStorage.getItem('xmas-name')||'').slice(0,24)}catch(e){}
 if(!TABS.some(function(t){return t[0]===tab}))tab='all';
 
-function st(id){var v=state.s[id]|0;return v===1||v===2?v:0}
+function norm(v){v=v|0;return v===1||v===2?v:0}
+function st(id){return ITEMS[id]?norm(ITEMS[id].status):norm(S[id])}
+function whoOf(t){if(ITEMS[t.id])return ITEMS[t.id].who||'';return W[t.id]||t.who||''}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function daysTo(iso){var a=new Date(today()+'T00:00:00'),b=new Date(iso+'T00:00:00');return Math.round((b-a)/864e5)}
 function dueLabel(iso){var d=new Date(iso+'T00:00:00');return 'By '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+d.getDate()}
+function secTasks(s){var due=s.tasks[s.tasks.length-1].due;return s.tasks.concat(ORDER.filter(function(id){return ITEMS[id].sec===s.id}).map(function(id){return {id:id,t:ITEMS[id].title,due:due,custom:1,g:'Added'}}))}
 function tally(list){var n=0,d=0;list.forEach(function(t){n++;if(st(t.id)===2)d++});return [d,n]}
-function allTasks(){return SECS.reduce(function(a,s){return a.concat(s.tasks)},[])}
-function tasksFor(k){return k==='all'?allTasks():SECS.filter(function(s){return s.tab===k}).reduce(function(a,s){return a.concat(s.tasks)},[])}
-function ring(cls,size,r,w,pct){var C=2*Math.PI*r,c=size/2;return '<svg viewBox="0 0 '+size+' '+size+'"><circle class="track" cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke-width="'+w+'"/><circle class="fill" cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pct/100)).toFixed(1)+'"/></svg>'}
+function gather(f){return SECS.filter(f).reduce(function(a,s){return a.concat(secTasks(s))},[])}
+function allTasks(){return gather(function(s){return !s.list})}
+function tasksFor(k){return k==='all'?allTasks():gather(function(s){return s.tab===k})}
+function findTask(id){var r=null;SECS.forEach(function(s){secTasks(s).forEach(function(t){if(t.id===id)r=t})});return r}
+function ring(size,r,w,pct){var C=2*Math.PI*r,c=size/2;return '<svg viewBox="0 0 '+size+' '+size+'"><circle class="track" cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke-width="'+w+'"/><circle class="fill" cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pct/100)).toFixed(1)+'"/></svg>'}
 
 function taskRow(t,opts){
- var v=st(t.id),late=v!==2&&t.due<today(),tags='';
- if(t.who)tags+='<span class="tag who">'+esc(t.who)+'</span>';
- if(opts.due&&v!==2)tags+='<span class="tag">'+dueLabel(t.due)+'</span>';
- if(t.time&&!opts.timed)tags+='<span class="tag">'+esc(t.time)+'</span>';
- if(late)tags+='<span class="tag late">Late</span>';
- return '<div class="task s'+v+(late?' late':'')+(popId===t.id?' pop':'')+'">'+(opts.timed?'<span class="time">'+esc(t.time||'')+'</span>':'')+
-  '<button class="check" data-id="'+t.id+'" aria-label="'+(v===2?'Mark not done: ':'Mark done: ')+esc(t.t)+'">'+CHECK+'</button>'+
-  '<div class="tbody"><span class="ttitle">'+esc(t.t)+'</span>'+(t.n?'<span class="tnote">'+esc(t.n)+'</span>':'')+'<span class="meta">'+tags+'</span></div>'+
-  (v===2?'<span class="state">Done</span>':'<button class="state" data-prog="'+t.id+'" aria-label="'+(v===1?'Set back to to do: ':'Mark in progress: ')+esc(t.t)+'">'+(v===1?'In progress':'Start')+'</button>')+'</div>';
+ var v=st(t.id),late=!opts.list&&v!==2&&t.due<today(),id=esc(t.id);
+ var check='<button class="check" data-id="'+id+'" aria-label="'+(v===2?'Mark not done: ':'Mark done: ')+esc(t.t)+'">'+CHECK+'</button>';
+ var rm=t.custom?'<button class="rm" data-rm="'+id+'" aria-label="Remove '+esc(t.t)+'">Remove</button>':'';
+ if(opts.list)return '<div class="task item s'+v+(popId===t.id?' pop':'')+'">'+check+'<div class="tbody"><span class="ttitle">'+esc(t.t)+'</span>'+(t.n?'<span class="tnote">'+esc(t.n)+'</span>':'')+'</div>'+rm+'</div>';
+ var w=whoOf(t),ctl='<span class="seg" role="group" aria-label="Status">';
+ for(var i=0;i<3;i++)ctl+='<button data-set="'+id+'|'+i+'" aria-pressed="'+(v===i)+'">'+SEG[i]+'</button>';
+ ctl+='</span><button class="who'+(w?' set':'')+'" data-claim="'+id+'" aria-label="'+(w?esc(w)+' has this. Tap to change.':'Claim this task')+'">'+(w?esc(w):'Claim')+'</button>';
+ if(opts.due&&v!==2)ctl+='<span class="tag">'+dueLabel(t.due)+'</span>';
+ if(t.time&&!opts.timed)ctl+='<span class="tag">'+esc(t.time)+'</span>';
+ if(late)ctl+='<span class="tag late">Late</span>';
+ return '<div class="task s'+v+(late?' late':'')+(popId===t.id?' pop':'')+'">'+(opts.timed?'<span class="time">'+esc(t.time||'')+'</span>':'')+check+
+  '<div class="tbody"><span class="ttitle">'+esc(t.t)+'</span>'+(t.n?'<span class="tnote">'+esc(t.n)+'</span>':'')+'<span class="ctl">'+ctl+rm+'</span></div></div>';
 }
 
 function renderHero(){
@@ -203,7 +236,7 @@ function renderHero(){
  else{big='Done';label='That was Christmas 2026';word=' word'}
  document.getElementById('hero').innerHTML='<div><div class="eyebrow">Dec 24 to 26, 2026</div><h1>The Christmas plan</h1></div>'+
   '<div class="count"><div><div class="big'+word+'">'+big+'</div><div class="biglabel">'+label+'</div></div>'+
-  '<div class="ring" role="img" aria-label="'+pct+' percent of tasks done">'+ring('',104,44,9,pct)+'<div><b>'+pct+'%</b><span>done</span></div></div></div>'+
+  '<div class="ring" role="img" aria-label="'+pct+' percent of tasks done">'+ring(104,44,9,pct)+'<div><b>'+pct+'%</b><span>done</span></div></div></div>'+
   '<div class="stats"><div class="stat"><b>8</b><span>Christmas Eve</span></div><div class="stat"><b>16</b><span>Brunch</span></div><div class="stat"><b>'+(all[1]-all[0])+'</b><span>Tasks left</span></div></div>';
 }
 function renderStrip(){
@@ -213,6 +246,8 @@ function renderStrip(){
  el.innerHTML=h;el.scrollLeft=x;
 }
 function renderMain(){
+ var main=document.getElementById('main'),keep={},act=document.activeElement&&document.activeElement.id;
+ main.querySelectorAll('.add input').forEach(function(i){keep[i.id]=i.value});
  var h='';
  if(msg)h+='<div class="note" role="status">'+esc(msg)+'</div>';
  if(tab==='all'){
@@ -220,49 +255,88 @@ function renderMain(){
   if(todo.length)h+='<section class="next"><div class="kicker"><h2>Next up</h2><span>Soonest due first</span></div>'+todo.map(function(t){return taskRow(t,{due:1})}).join('')+'</section>';
   else h+='<section class="next"><div class="kicker"><h2>Everything is done</h2><span>Enjoy the weekend</span></div></section>';
  }
- h+='<div class="toolbar"><span>Tap the circle when it is done. Tap Start when it is underway.</span><button class="switch" id="hide" aria-pressed="'+hideDone+'">Hide done</button></div>';
+ h+='<div class="toolbar"><span>'+(me?'You are <button class="me" id="me">'+esc(me)+'</button>':'<button class="me" id="me">Set your name</button> to claim tasks')+'</span><button class="switch" id="hide" aria-pressed="'+hideDone+'">Hide done</button></div>';
  SECS.forEach(function(s){
   if(tab!=='all'&&s.tab!==tab)return;
-  var c=tally(s.tasks),pct=c[1]?c[0]/c[1]*100:0,complete=c[0]===c[1],rows='';
+  var list=secTasks(s),c=tally(list),pct=c[1]?c[0]/c[1]*100:0,complete=c[0]===c[1],rows='',grp='';
   var closed=(s.id in openSec)?!openSec[s.id]:(complete&&tab==='all');
-  s.tasks.forEach(function(t){if(hideDone&&st(t.id)===2)return;rows+=taskRow(t,{timed:s.timed,due:s.tab==='before'})});
-  h+='<section class="sec'+(complete?' complete':'')+(closed?' closed':'')+(s.timed?' timed':'')+'"><button class="sechead" data-sec="'+s.id+'" aria-expanded="'+!closed+'"><span class="mini">'+ring('',44,18,5,pct)+'<b>'+(complete?'\u2713':c[0]+'/'+c[1])+'</b></span><span><h2>'+esc(s.h)+'</h2><p>'+esc(s.p)+'</p></span><span class="chev" aria-hidden="true">\u25BE</span></button><div class="rows">'+(rows||'<div class="empty">All done here.</div>')+'</div></section>'});
+  list.forEach(function(t){if(hideDone&&st(t.id)===2)return;
+   if(s.list&&t.g!==grp){grp=t.g;rows+='<div class="grp">'+esc(grp)+'</div>'}
+   rows+=taskRow(t,{timed:s.timed,due:s.tab==='before',list:s.list})});
+  var word=s.list?'an item':'a task';
+  h+='<section class="sec'+(complete?' complete':'')+(closed?' closed':'')+(s.timed?' timed':'')+'"><button class="sechead" data-sec="'+s.id+'" aria-expanded="'+!closed+'"><span class="mini">'+ring(44,18,5,pct)+'<b>'+(complete?'\u2713':c[0]+'/'+c[1])+'</b></span><span><h2>'+esc(s.h)+'</h2><p>'+esc(s.p)+'</p></span><span class="chev" aria-hidden="true">\u25BE</span></button><div class="rows">'+(rows||'<div class="empty">All done here.</div>')+
+   '<form class="add" data-add="'+s.id+'"><input id="add-'+s.id+'" maxlength="120" autocomplete="off" placeholder="Add '+word+'" aria-label="Add '+word+' to '+esc(s.h)+'"><button type="submit">Add</button></form></div></section>'});
  h+='<div class="menuhead"><h2>Menus</h2><span class="tnote">Swipe</span></div><div class="menus">';
  MENUS.forEach(function(m){h+='<article class="menu"><span class="sub">'+esc(m.sub)+'</span><h3>'+esc(m.h)+'</h3>'+(m.flag?'<span class="flag">'+esc(m.flag)+'</span>':'')+'<ul>'+m.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'+(m.foot?'<span class="foot">'+esc(m.foot)+'</span>':'')+'</article>'});
  h+='</div><footer>Changes save for everyone with this link.</footer>';
- document.getElementById('main').innerHTML=h;
+ main.innerHTML=h;
+ Object.keys(keep).forEach(function(k){var el=document.getElementById(k);if(el)el.value=keep[k]});
+ if(act&&act.indexOf('add-')===0){var f=document.getElementById(act);if(f)f.focus()}
 }
 function render(){renderHero();renderStrip();renderMain();popId=''}
 
-var API='https://jntzdjkofwulehyzsjvz.supabase.co/rest/v1/xmas_status',KEY='sb_publishable_6XBSr2DdQf_uPJ20CEoacg_va6OO9BI';
-var pending={},OFFLINE='Saving is not connected right now. Changes will not be shared until it reconnects.';
 function setMsg(m){if(msg!==m){msg=m;return true}return false}
+function req(method,path,body,prefer){
+ var h={apikey:KEY};if(body){h['Content-Type']='application/json'}if(prefer)h.Prefer=prefer;
+ return fetch(BASE+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r});
+}
+function track(id,p){pending[id]=(pending[id]||0)+1;function done(){pending[id]--;if(!pending[id])delete pending[id]}p.then(done,done);return p}
+function snap(){return JSON.stringify([S,W,ORDER.map(function(id){return ITEMS[id]})])}
 function pull(){
- return fetch(API+'?select=id,status',{headers:{apikey:KEY},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(rows){
-  var changed=false;
-  rows.forEach(function(row){if(pending[row.id])return;var v=row.status|0;if(v<0||v>2)v=0;if(st(row.id)!==v){state.s[row.id]=v;changed=true}});
-  if(setMsg('')||changed)render();
+ return Promise.all([req('GET','xmas_status?select=id,status,who').then(function(r){return r.json()}),req('GET','xmas_items?select=id,sec,title,status,who&removed=is.false&order=created_at.asc').then(function(r){return r.json()})]).then(function(res){
+  var before=snap(),nS={},nW={},nI={},nO=[];
+  res[0].forEach(function(row){nS[row.id]=norm(row.status);if(row.who)nW[row.id]=String(row.who)});
+  Object.keys(pending).forEach(function(id){if(ITEMS[id])return;if(id in S)nS[id]=S[id];else delete nS[id];if(id in W)nW[id]=W[id];else delete nW[id]});
+  res[1].forEach(function(row){var id=String(row.id);nI[id]=pending[id]&&ITEMS[id]?ITEMS[id]:{id:id,sec:String(row.sec),title:String(row.title),status:norm(row.status),who:row.who?String(row.who):''};nO.push(id)});
+  S=nS;W=nW;ITEMS=nI;ORDER=nO;
+  if(setMsg('')||snap()!==before)render();
  }).catch(function(){if(setMsg(OFFLINE))render()});
 }
-function push(id,v,prev){
- pending[id]=(pending[id]||0)+1;
- fetch(API+'?on_conflict=id',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:id,status:v,updated_at:new Date().toISOString()})})
- .then(function(r){if(!r.ok)throw new Error(r.status);if(setMsg(''))render()})
- .catch(function(){state.s[id]=prev;setMsg('That change did not save. Check your connection and tap it again.');render()})
- .then(function(){pending[id]--;if(!pending[id])delete pending[id]});
+function fail(){setMsg('That change did not save. Check your connection and try again.');render()}
+function ok(){if(setMsg(''))render()}
+function setStatus(id,v){
+ var prev=st(id);if(prev===v)return;popId=id;
+ if(ITEMS[id]){ITEMS[id].status=v;render();track(id,req('PATCH','xmas_items?id=eq.'+encodeURIComponent(id),{status:v},'return=minimal')).then(ok,function(){if(ITEMS[id])ITEMS[id].status=prev;fail()})}
+ else{S[id]=v;render();track(id,req('POST','xmas_status?on_conflict=id',{id:id,status:v,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal')).then(ok,function(){S[id]=prev;fail()})}
 }
-function setStatus(id,v){var prev=st(id);state.s[id]=v;popId=id;render();push(id,v,prev)}
+function setWho(id,name){
+ if(ITEMS[id]){var p1=ITEMS[id].who;ITEMS[id].who=name||'';render();track(id,req('PATCH','xmas_items?id=eq.'+encodeURIComponent(id),{who:name},'return=minimal')).then(ok,function(){if(ITEMS[id])ITEMS[id].who=p1;fail()})}
+ else{var p2=W[id];if(name)W[id]=name;else delete W[id];render();track(id,req('POST','xmas_status?on_conflict=id',{id:id,who:name},'resolution=merge-duplicates,return=minimal')).then(ok,function(){if(p2)W[id]=p2;else delete W[id];fail()})}
+}
+function askName(){var n=(window.prompt('What is your first name?',me)||'').trim().slice(0,24);if(!n)return false;me=n;try{localStorage.setItem('xmas-name',me)}catch(e){}return true}
+function claim(id){
+ var t=findTask(id);if(!t)return;var cur=whoOf(t);
+ if(!me&&!askName()){return}
+ if(cur===me){setWho(id,null);return}
+ if(cur&&!window.confirm(cur+' has this one. Take it over?')){renderMain();return}
+ setWho(id,me);
+}
+function addItem(sec,title,input){
+ if(adding)return;adding=true;
+ req('POST','xmas_items',{sec:sec,title:title},'return=representation').then(function(r){return r.json()}).then(function(rows){
+  var row=rows[0],id=String(row.id);ITEMS[id]={id:id,sec:sec,title:String(row.title),status:0,who:''};ORDER.push(id);
+  if(input)input.value='';openSec[sec]=true;setMsg('');render();
+ }).catch(fail).then(function(){adding=false});
+}
+function removeItem(id){
+ var it=ITEMS[id];if(!it||!window.confirm('Remove "'+it.title+'" for everyone?'))return;
+ track(id,req('PATCH','xmas_items?id=eq.'+encodeURIComponent(id),{removed:true},'return=minimal')).then(function(){delete ITEMS[id];ORDER=ORDER.filter(function(x){return x!==id});setMsg('');render()},fail);
+}
 
 document.addEventListener('click',function(e){
- var c=e.target.closest('[data-id]');
- if(c){var id=c.getAttribute('data-id');setStatus(id,st(id)===2?0:2);return}
- var p=e.target.closest('[data-prog]');
- if(p){var pid=p.getAttribute('data-prog');setStatus(pid,st(pid)===1?0:1);return}
- var b=e.target.closest('[data-tab]');
- if(b){tab=b.getAttribute('data-tab');try{sessionStorage.setItem('xmas-tab',tab)}catch(e2){}render();return}
- var s=e.target.closest('[data-sec]');
- if(s){var sid=s.getAttribute('data-sec'),isClosed=s.parentNode.classList.contains('closed');openSec[sid]=isClosed;try{sessionStorage.setItem('xmas-open',JSON.stringify(openSec))}catch(e4){}renderMain();return}
+ var el;
+ if(el=e.target.closest('[data-id]')){var id=el.getAttribute('data-id');setStatus(id,st(id)===2?0:2);return}
+ if(el=e.target.closest('[data-set]')){var a=el.getAttribute('data-set').split('|');setStatus(a[0],+a[1]);return}
+ if(el=e.target.closest('[data-claim]')){claim(el.getAttribute('data-claim'));return}
+ if(el=e.target.closest('[data-rm]')){removeItem(el.getAttribute('data-rm'));return}
+ if(el=e.target.closest('[data-tab]')){tab=el.getAttribute('data-tab');try{sessionStorage.setItem('xmas-tab',tab)}catch(e2){}render();return}
+ if(el=e.target.closest('[data-sec]')){var sid=el.getAttribute('data-sec');openSec[sid]=el.parentNode.classList.contains('closed');try{sessionStorage.setItem('xmas-open',JSON.stringify(openSec))}catch(e4){}renderMain();return}
+ if(e.target.closest('#me')){if(askName())renderMain();return}
  if(e.target.closest('#hide')){hideDone=!hideDone;try{sessionStorage.setItem('xmas-hide',hideDone?'1':'0')}catch(e3){}renderMain()}
+});
+document.addEventListener('submit',function(e){
+ var f=e.target.closest('.add');if(!f)return;e.preventDefault();
+ var input=f.querySelector('input'),title=input.value.trim().slice(0,120);if(title)addItem(f.getAttribute('data-add'),title,input);
 });
 
 document.getElementById('root').innerHTML='<div id="heroWrap"><canvas id="snow" aria-hidden="true"></canvas><div id="hero"></div></div><nav id="strip" aria-label="Days"></nav><div id="main"></div>';
