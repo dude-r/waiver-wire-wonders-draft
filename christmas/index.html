@@ -127,13 +127,44 @@ footer{color:var(--muted);font-size:13px;text-align:center}
 .add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
 .add button{border:0;border-radius:12px;padding:9px 16px;font-weight:700;background:var(--accent);color:var(--on-accent)}
 .me{border:0;background:none;font-weight:700;font-size:13.5px;color:var(--accent);padding:0;text-decoration:underline}
+.board{display:flex;gap:8px;justify-content:space-between}
+.unit{display:flex;flex-direction:column;align-items:center;gap:5px}
+.cells{display:flex;gap:3px}
+.flap{position:relative;width:31px;height:46px;border-radius:6px;background:#07231a;color:var(--cream);display:grid;place-items:center;font:800 28px/1 var(--display);font-variant-numeric:tabular-nums;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(0,0,0,.6)}
+.flap b{display:block}
+.flap.go b{animation:flap .11s ease-in}
+@keyframes flap{from{transform:rotateX(90deg);opacity:.4}to{transform:none;opacity:1}}
+.unit small{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--candle)}
+#boardlabel{margin-top:-8px}
+.herorow{display:flex;gap:12px;align-items:center}
+.herorow .ring,.herorow .ring svg{width:88px;height:88px}
+.herorow .ring b{font-size:22px}
+.herorow .stats{flex:1;grid-template-columns:1fr 1fr}
+.lane{position:absolute;left:0;top:2px;width:100%;height:60px;pointer-events:none;transform:translate(-48%,22px);animation:fly 10s linear infinite;will-change:transform}
+@keyframes fly{0%{transform:translate(-48%,22px);animation-timing-function:steps(52,end)}45%,100%{transform:translate(104%,-6px)}}
+.lane svg{width:138px;height:auto;display:block}
+.bob{animation:bob .5s steps(2,end) infinite alternate;transform-origin:50% 50%}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(2px) rotate(-1deg)}}
+.legA,.legB{animation:gal .32s steps(1,end) infinite}
+.legB{animation-delay:-.16s}
+@keyframes gal{0%{opacity:1}50%,100%{opacity:0}}
+.sec{scroll-margin-top:92px}
+.menus.stack{flex-direction:column;overflow:visible;margin:0;padding:0}
+.menus.stack .menu{flex:none}
+.next .task{padding-top:9px;padding-bottom:9px}
+@media (max-width:350px){.flap{width:26px;height:40px;font-size:23px}}
+#hero{padding-top:56px}
+.lane{top:6px;height:46px;transform:translate(-40%,8px)}
+@keyframes fly{0%{transform:translate(-40%,8px);animation-timing-function:steps(52,end)}45%,100%{transform:translate(104%,-2px)}}
+.lane svg{width:120px}
 </style></head><body><div id="root"></div><script id="app">
 (function(){
 var SECS=[
 {id:'decide',tab:'before',h:'Decide',p:'Settle these first so shopping is one trip.',tasks:[
  {id:'d1',t:'Confirm self-serve soup with the table staying in the grand room',n:'Suggested setup. Change it if the room gets tight with gifts.',due:'2026-12-20'},
  {id:'d2',t:'Count soup bowls: need 8 matching',n:'Buy new ones only if you are short.',due:'2026-12-20'},
- {id:'d3',t:'Find the Gin and Tidings recipe, or test the estimate',n:'Recipe not confirmed yet. See the drink card below.',due:'2026-12-20'},
+ {id:'d3',t:'Find the Gin and Tidings recipe, or test the estimate',n:'Recipe not confirmed yet. See the drink card in the Menus tab.',due:'2026-12-20'},
  {id:'d4',t:'Lock the brunch menu for 16',n:'One vegan plate for Lauren. The rest does not need to be vegan.',due:'2026-12-20'}]},
 {id:'shop',tab:'before',h:'Shop',p:'Done by Tuesday so nothing depends on Christmas Eve store hours.',tasks:[
  {id:'s1',t:'Ice bucket for the drink station',due:'2026-12-22'},
@@ -186,15 +217,16 @@ SHOP.tasks=[['Drink station','Ice bucket'],['Drink station','Gin'],['Drink stati
 ['Brunch for 16','Eggs'],['Brunch for 16','Egg bake fillings','From your recipe.'],['Brunch for 16','Bacon or sausage'],['Brunch for 16','Fruit'],['Brunch for 16','Cinnamon rolls or coffee cake'],['Brunch for 16','Coffee'],['Brunch for 16','Juice'],['Brunch for 16','Sparkling wine','Optional, for mimosas.'],
 ['Wrapping and table','Wrapping paper'],['Wrapping and table','Tape'],['Wrapping and table','Gift tags'],['Wrapping and table','Soup bowls','Only if you are short of 8 matching.']
 ].map(function(a,i){return {id:'g'+(i+1),g:a[0],t:a[1],n:a[2],due:'2026-12-22'}});
-TABS.splice(2,0,['shop','Shop','List','']);
+TABS.splice(2,0,['shop','Shop','List','']);TABS.push(['menus','Food','Menus','']);
 var SEG=['To do','Doing','Done'];
 var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
 var BASE='https://jntzdjkofwulehyzsjvz.supabase.co/rest/v1/',KEY='sb_publishable_6XBSr2DdQf_uPJ20CEoacg_va6OO9BI';
 var OFFLINE='Saving is not connected right now. Changes will not be shared until it reconnects.';
 
 var S={},W={},ITEMS={},ORDER=[],pending={},adding=false;
-var tab='all',hideDone=false,msg='',openSec={},popId='',me='';
+var tab='all',hideDone=false,msg='',openSec={},openId=null,popId='',me='';
 try{tab=sessionStorage.getItem('xmas-tab')||'all';hideDone=sessionStorage.getItem('xmas-hide')==='1';openSec=JSON.parse(sessionStorage.getItem('xmas-open')||'{}')||{}}catch(e){}
+try{openId=sessionStorage.getItem('xmas-openid')}catch(e){}
 try{me=(localStorage.getItem('xmas-name')||'').slice(0,24)}catch(e){}
 if(!TABS.some(function(t){return t[0]===tab}))tab='all';
 
@@ -217,6 +249,7 @@ function taskRow(t,opts){
  var v=st(t.id),late=!opts.list&&v!==2&&t.due<today(),id=esc(t.id);
  var check='<button class="check" data-id="'+id+'" aria-label="'+(v===2?'Mark not done: ':'Mark done: ')+esc(t.t)+'">'+CHECK+'</button>';
  var rm=t.custom?'<button class="rm" data-rm="'+id+'" aria-label="Remove '+esc(t.t)+'">Remove</button>':'';
+ if(opts.compact){var w0=whoOf(t);return '<div class="task item s'+v+(late?' late':'')+(popId===t.id?' pop':'')+'">'+check+'<div class="tbody"><span class="ttitle">'+esc(t.t)+'</span><span class="meta"><span class="tag">'+dueLabel(t.due)+'</span>'+(w0?'<span class="tag who">'+esc(w0)+'</span>':'')+(late?'<span class="tag late">Late</span>':'')+'</span></div></div>'}
  if(opts.list)return '<div class="task item s'+v+(popId===t.id?' pop':'')+'">'+check+'<div class="tbody"><span class="ttitle">'+esc(t.t)+'</span>'+(t.n?'<span class="tnote">'+esc(t.n)+'</span>':'')+'</div>'+rm+'</div>';
  var w=whoOf(t),ctl='<span class="seg" role="group" aria-label="Status">';
  for(var i=0;i<3;i++)ctl+='<button data-set="'+id+'|'+i+'" aria-pressed="'+(v===i)+'">'+SEG[i]+'</button>';
@@ -229,46 +262,90 @@ function taskRow(t,opts){
 }
 
 function renderHero(){
- var all=tally(allTasks()),pct=all[1]?Math.round(all[0]/all[1]*100):0,dd=daysTo('2026-12-24'),big,label,word='';
- if(dd>0){big=dd;label=(dd===1?'day':'days')+' until Christmas Eve'}
- else if(dd===0){big='Today';label='It is Christmas Eve';word=' word'}
- else if(daysTo('2026-12-26')>=0){big='Now';label='The holiday weekend is here';word=' word'}
- else{big='Done';label='That was Christmas 2026';word=' word'}
- document.getElementById('hero').innerHTML='<div><div class="eyebrow">Dec 24 to 26, 2026</div><h1>The Christmas plan</h1></div>'+
-  '<div class="count"><div><div class="big'+word+'">'+big+'</div><div class="biglabel">'+label+'</div></div>'+
-  '<div class="ring" role="img" aria-label="'+pct+' percent of tasks done">'+ring(104,44,9,pct)+'<div><b>'+pct+'%</b><span>done</span></div></div></div>'+
-  '<div class="stats"><div class="stat"><b>8</b><span>Christmas Eve</span></div><div class="stat"><b>16</b><span>Brunch</span></div><div class="stat"><b>'+(all[1]-all[0])+'</b><span>Tasks left</span></div></div>';
+ var all=tally(allTasks()),pct=all[1]?Math.round(all[0]/all[1]*100):0;
+ document.getElementById('ringbox').innerHTML=ring(88,37,8,pct)+'<div><b>'+pct+'%</b><span>'+(all[1]-all[0])+' left</span></div>';
+ document.getElementById('ringbox').setAttribute('aria-label',pct+' percent of tasks done, '+(all[1]-all[0])+' left');
+}
+var TARGET=new Date(2026,11,24,16,0,0),cells=[],cur=[],booted=false,still=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function buildBoard(){var b=document.getElementById('board'),h='';['Days','Hrs','Min','Sec'].forEach(function(u){h+='<div class="unit"><div class="cells"><span class="flap"><b>0</b></span><span class="flap"><b>0</b></span></div><small>'+u+'</small></div>'});b.innerHTML=h;cells=[].slice.call(b.querySelectorAll('.flap'));cur=cells.map(function(){return ''})}
+function setCell(i,ch,anim){var el=cells[i];el.firstChild.textContent=ch;if(anim&&!still){el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}}
+function boardChars(){var ms=TARGET-new Date();if(ms<=0)return null;var s=Math.floor(ms/1000),p=function(n){return String(Math.min(n,99)).padStart(2,'0')};return p(Math.floor(s/86400))+p(Math.floor(s%86400/3600))+p(Math.floor(s%3600/60))+p(s%60)}
+function tick(){
+ var t=boardChars();
+ if(!t){if(cells.length||!booted){cells=[];booted=true;var now=daysTo('2026-12-26')>=0;document.getElementById('board').innerHTML='<div class="big word">'+(now?'Now':'Done')+'</div>';document.getElementById('boardlabel').textContent=now?'The holiday weekend is here':'That was Christmas 2026'}return}
+ if(!booted)return;
+ for(var i=0;i<cells.length;i++)if(t[i]!==cur[i]){cur[i]=t[i];setCell(i,t[i],true)}
+}
+function boot(){
+ var t=boardChars();if(!t||still){booted=true;tick();return}
+ var left=cells.length;
+ cells.forEach(function(el,i){var n=6+i*3,id=setInterval(function(){n--;if(n>0){setCell(i,String(Math.floor(Math.random()*10)),true);return}clearInterval(id);var tt=boardChars();if(tt){cur[i]=tt[i];setCell(i,tt[i],true)}left--;if(!left){booted=true;tick()}},60)});
+}
+function deer(x,y){
+ var L='stroke="#6b3d1f" stroke-width="3.2" stroke-linecap="round"',h='';
+ function leg(a,b,c,d){return '<line x1="'+(x+a)+'" y1="'+(y+b)+'" x2="'+(x+c)+'" y2="'+(y+d)+'" '+L+'/><circle cx="'+(x+c)+'" cy="'+(y+d)+'" r="1.9" fill="#3a2414"/>'}
+ h+='<g class="legA">'+leg(9,5,17,14)+leg(6,6,11,16)+leg(-9,5,-17,14)+leg(-6,6,-12,16)+'</g>';
+ h+='<g class="legB">'+leg(9,5,7,15)+leg(6,6,2,14)+leg(-9,5,-6,15)+leg(-6,6,-1,14)+'</g>';
+ h+='<circle cx="'+(x-15)+'" cy="'+(y-3)+'" r="3" fill="url(#cW)"/>';
+ h+='<line x1="'+(x+10)+'" y1="'+(y-3)+'" x2="'+(x+17)+'" y2="'+(y-12)+'" stroke="#9a5f35" stroke-width="7.5" stroke-linecap="round"/>';
+ h+='<ellipse cx="'+x+'" cy="'+y+'" rx="15" ry="8.5" fill="url(#cB)"/>';
+ h+='<ellipse cx="'+(x-3)+'" cy="'+(y-4)+'" rx="7" ry="2.3" fill="#fff" opacity=".18"/>';
+ h+='<line x1="'+(x+10)+'" y1="'+(y-9)+'" x2="'+(x+16)+'" y2="'+(y-5)+'" stroke="#c0392b" stroke-width="2.6" stroke-linecap="round"/><circle cx="'+(x+14)+'" cy="'+(y-4)+'" r="1.8" fill="url(#cG)"/>';
+ h+='<path d="M'+(x+18)+' '+(y-19)+'q-2 -8 3 -12M'+(x+17.6)+' '+(y-24)+'l-5 -3M'+(x+18.6)+' '+(y-28)+'l5 -1" fill="none" stroke="#d9b077" stroke-width="2.3" stroke-linecap="round"/>';
+ h+='<ellipse cx="'+(x+14.5)+'" cy="'+(y-19)+'" rx="2" ry="3.6" fill="#8a5330" transform="rotate(-25 '+(x+14.5)+' '+(y-19)+')"/>';
+ h+='<ellipse cx="'+(x+20)+'" cy="'+(y-15)+'" rx="7" ry="5.6" fill="url(#cB)"/>';
+ h+='<ellipse cx="'+(x+26)+'" cy="'+(y-13.5)+'" rx="4.6" ry="3.6" fill="#c08a5c"/>';
+ h+='<circle cx="'+(x+30)+'" cy="'+(y-14.2)+'" r="2.1" fill="#2b1a10"/>';
+ h+='<circle cx="'+(x+21)+'" cy="'+(y-17)+'" r="1.9" fill="#fffdf6"/><circle cx="'+(x+21.6)+'" cy="'+(y-17)+'" r=".95" fill="#1b120c"/>';
+ return h;
+}
+function sleigh(){
+ function g(id,a,b){return '<radialGradient id="'+id+'" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></radialGradient>'}
+ return '<svg viewBox="0 0 204 72" xmlns="http://www.w3.org/2000/svg"><defs>'+g('cR','#ea5a45','#a62a22')+g('cB','#bd7d4d','#784324')+g('cW','#fffdf6','#d6cfbf')+g('cG','#f5d272','#b58720')+g('cS','#f8cfab','#d79a72')+g('cGr','#63b36e','#2c6a39')+
+ '<filter id="clay" x="-4%" y="-6%" width="108%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7"/></filter></defs><g filter="url(#clay)">'+
+ '<path d="M64 34Q95 45 126 34M126 34Q150 41 173 30" fill="none" stroke="#5b3a22" stroke-width="1.3"/>'+
+ '<circle cx="24" cy="33" r="11" fill="url(#cGr)"/><ellipse cx="21" cy="28" rx="4" ry="2" fill="#fff" opacity=".2"/>'+
+ '<path d="M6 59q0 8 9 8h58q12 0 14-13" fill="none" stroke="url(#cG)" stroke-width="3.4" stroke-linecap="round"/><path d="M22 60v6M62 60v6" stroke="#b58720" stroke-width="2.6" stroke-linecap="round"/>'+
+ '<ellipse cx="45" cy="40" rx="11" ry="12" fill="url(#cR)"/>'+
+ '<path d="M13 38q-5 0-5 6v9q0 8 9 8h48q10 0 12-9l4-17q-9 1-13 11h-38q-7 0-8-8z" fill="url(#cR)"/><path d="M11 55q2 4 8 4h45q8 0 10-7" fill="none" stroke="url(#cG)" stroke-width="2" stroke-linecap="round"/>'+
+ '<ellipse cx="50" cy="32" rx="8" ry="7.5" fill="url(#cW)"/><circle cx="50" cy="25" r="7" fill="url(#cS)"/><ellipse cx="54" cy="29" rx="4.5" ry="2.2" fill="#fffdf6"/><circle cx="56.5" cy="26.5" r="2.1" fill="#e08f72"/><circle cx="53" cy="23.5" r="1.1" fill="#1b120c"/>'+
+ '<path d="M46 10q-7-3-10 3" stroke="#c0392b" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M43 22Q43 9 51 9Q58 10 58 20Z" fill="url(#cR)"/><circle cx="35.5" cy="14" r="3.3" fill="url(#cW)"/><path d="M43 22.5L58 20" stroke="#fffdf6" stroke-width="4.2" stroke-linecap="round"/>'+
+ '<path d="M47 39q8 2 14-4" stroke="#c0392b" stroke-width="5.2" stroke-linecap="round" fill="none"/><circle cx="62" cy="34.5" r="3.1" fill="url(#cGr)"/>'+
+ deer(163,42)+deer(116,46)+'</g></svg>';
 }
 function renderStrip(){
  var el=document.getElementById('strip'),x=el.scrollLeft,now=today(),h='';
  TABS.forEach(function(t){var c=tally(tasksFor(t[0]));
+  if(t[0]==='menus'){h+='<button class="day" data-tab="menus" aria-pressed="'+(tab==='menus')+'" aria-label="Menus"><small>'+t[1]+'</small><b>'+t[2]+'</b><em>3 cards</em></button>';return}
   h+='<button class="day'+(t[3]===now?' today':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'" aria-label="'+t[1]+' '+t[2]+', '+c[0]+' of '+c[1]+' done"><small>'+t[1]+'</small><b>'+t[2]+'</b><em>'+c[0]+'/'+c[1]+'</em><i><u style="width:'+(c[1]?c[0]/c[1]*100:0)+'%"></u></i></button>'});
  el.innerHTML=h;el.scrollLeft=x;
 }
+function menuCards(){return MENUS.map(function(m){return '<article class="menu"><span class="sub">'+esc(m.sub)+'</span><h3>'+esc(m.h)+'</h3>'+(m.flag?'<span class="flag">'+esc(m.flag)+'</span>':'')+'<ul>'+m.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'+(m.foot?'<span class="foot">'+esc(m.foot)+'</span>':'')+'</article>'}).join('')}
 function renderMain(){
  var main=document.getElementById('main'),keep={},act=document.activeElement&&document.activeElement.id;
  main.querySelectorAll('.add input').forEach(function(i){keep[i.id]=i.value});
  var h='';
  if(msg)h+='<div class="note" role="status">'+esc(msg)+'</div>';
+ if(tab==='menus'){main.innerHTML=h+'<div class="menus stack">'+menuCards()+'</div>';return}
+ var first='';
  if(tab==='all'){
   var todo=allTasks().filter(function(t){return st(t.id)!==2}).sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0}).slice(0,3);
-  if(todo.length)h+='<section class="next"><div class="kicker"><h2>Next up</h2><span>Soonest due first</span></div>'+todo.map(function(t){return taskRow(t,{due:1})}).join('')+'</section>';
+  if(todo.length)h+='<section class="next"><div class="kicker"><h2>Next up</h2><span>Soonest due first</span></div>'+todo.map(function(t){return taskRow(t,{compact:1})}).join('')+'</section>';
   else h+='<section class="next"><div class="kicker"><h2>Everything is done</h2><span>Enjoy the weekend</span></div></section>';
+  SECS.some(function(s){var c=tally(secTasks(s));if(!s.list&&c[0]<c[1]){first=s.id;return true}return false});
  }
  h+='<div class="toolbar"><span>'+(me?'You are <button class="me" id="me">'+esc(me)+'</button>':'<button class="me" id="me">Set your name</button> to claim tasks')+'</span><button class="switch" id="hide" aria-pressed="'+hideDone+'">Hide done</button></div>';
  SECS.forEach(function(s){
   if(tab!=='all'&&s.tab!==tab)return;
   var list=secTasks(s),c=tally(list),pct=c[1]?c[0]/c[1]*100:0,complete=c[0]===c[1],rows='',grp='';
-  var closed=(s.id in openSec)?!openSec[s.id]:(complete&&tab==='all');
-  list.forEach(function(t){if(hideDone&&st(t.id)===2)return;
+  var open=tab==='all'?(openId===null?s.id===first:s.id===openId):((s.id in openSec)?openSec[s.id]:true),closed=!open;
+  if(open){list.forEach(function(t){if(hideDone&&st(t.id)===2)return;
    if(s.list&&t.g!==grp){grp=t.g;rows+='<div class="grp">'+esc(grp)+'</div>'}
-   rows+=taskRow(t,{timed:s.timed,due:s.tab==='before',list:s.list})});
+   rows+=taskRow(t,{timed:s.timed,due:s.tab==='before',list:s.list})})}
   var word=s.list?'an item':'a task';
-  h+='<section class="sec'+(complete?' complete':'')+(closed?' closed':'')+(s.timed?' timed':'')+'"><button class="sechead" data-sec="'+s.id+'" aria-expanded="'+!closed+'"><span class="mini">'+ring(44,18,5,pct)+'<b>'+(complete?'\u2713':c[0]+'/'+c[1])+'</b></span><span><h2>'+esc(s.h)+'</h2><p>'+esc(s.p)+'</p></span><span class="chev" aria-hidden="true">\u25BE</span></button><div class="rows">'+(rows||'<div class="empty">All done here.</div>')+
-   '<form class="add" data-add="'+s.id+'"><input id="add-'+s.id+'" maxlength="120" autocomplete="off" placeholder="Add '+word+'" aria-label="Add '+word+' to '+esc(s.h)+'"><button type="submit">Add</button></form></div></section>'});
- h+='<div class="menuhead"><h2>Menus</h2><span class="tnote">Swipe</span></div><div class="menus">';
- MENUS.forEach(function(m){h+='<article class="menu"><span class="sub">'+esc(m.sub)+'</span><h3>'+esc(m.h)+'</h3>'+(m.flag?'<span class="flag">'+esc(m.flag)+'</span>':'')+'<ul>'+m.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'+(m.foot?'<span class="foot">'+esc(m.foot)+'</span>':'')+'</article>'});
- h+='</div><footer>Changes save for everyone with this link.</footer>';
+  h+='<section class="sec'+(complete?' complete':'')+(closed?' closed':'')+(s.timed?' timed':'')+'"><button class="sechead" data-sec="'+s.id+'" aria-expanded="'+open+'"><span class="mini">'+ring(44,18,5,pct)+'<b>'+(complete?'\u2713':c[0]+'/'+c[1])+'</b></span><span><h2>'+esc(s.h)+'</h2><p>'+esc(s.p)+'</p></span><span class="chev" aria-hidden="true">\u25BE</span></button>'+(open?'<div class="rows">'+(rows||'<div class="empty">All done here.</div>')+
+   '<form class="add" data-add="'+s.id+'"><input id="add-'+s.id+'" maxlength="120" autocomplete="off" placeholder="Add '+word+'" aria-label="Add '+word+' to '+esc(s.h)+'"><button type="submit">Add</button></form></div>':'')+'</section>'});
+ h+='<footer>Changes save for everyone with this link.</footer>';
  main.innerHTML=h;
  Object.keys(keep).forEach(function(k){var el=document.getElementById(k);if(el)el.value=keep[k]});
  if(act&&act.indexOf('add-')===0){var f=document.getElementById(act);if(f)f.focus()}
@@ -315,7 +392,7 @@ function addItem(sec,title,input){
  if(adding)return;adding=true;
  req('POST','xmas_items',{sec:sec,title:title},'return=representation').then(function(r){return r.json()}).then(function(rows){
   var row=rows[0],id=String(row.id);ITEMS[id]={id:id,sec:sec,title:String(row.title),status:0,who:''};ORDER.push(id);
-  if(input)input.value='';openSec[sec]=true;setMsg('');render();
+  if(input)input.value='';openSec[sec]=true;if(tab==='all')openId=sec;setMsg('');render();
  }).catch(fail).then(function(){adding=false});
 }
 function removeItem(id){
@@ -330,7 +407,7 @@ document.addEventListener('click',function(e){
  if(el=e.target.closest('[data-claim]')){claim(el.getAttribute('data-claim'));return}
  if(el=e.target.closest('[data-rm]')){removeItem(el.getAttribute('data-rm'));return}
  if(el=e.target.closest('[data-tab]')){tab=el.getAttribute('data-tab');try{sessionStorage.setItem('xmas-tab',tab)}catch(e2){}render();return}
- if(el=e.target.closest('[data-sec]')){var sid=el.getAttribute('data-sec');openSec[sid]=el.parentNode.classList.contains('closed');try{sessionStorage.setItem('xmas-open',JSON.stringify(openSec))}catch(e4){}renderMain();return}
+ if(el=e.target.closest('[data-sec]')){var sid=el.getAttribute('data-sec'),was=el.parentNode.classList.contains('closed');if(tab==='all'){openId=was?sid:'';try{sessionStorage.setItem('xmas-openid',openId)}catch(e4){}}else{openSec[sid]=was;try{sessionStorage.setItem('xmas-open',JSON.stringify(openSec))}catch(e5){}}renderMain();if(was&&tab==='all'){var hd=document.querySelector('[data-sec="'+sid+'"]');if(hd&&hd.parentNode.scrollIntoView)hd.parentNode.scrollIntoView({block:'start'})}return}
  if(e.target.closest('#me')){if(askName())renderMain();return}
  if(e.target.closest('#hide')){hideDone=!hideDone;try{sessionStorage.setItem('xmas-hide',hideDone?'1':'0')}catch(e3){}renderMain()}
 });
@@ -339,8 +416,9 @@ document.addEventListener('submit',function(e){
  var input=f.querySelector('input'),title=input.value.trim().slice(0,120);if(title)addItem(f.getAttribute('data-add'),title,input);
 });
 
-document.getElementById('root').innerHTML='<div id="heroWrap"><canvas id="snow" aria-hidden="true"></canvas><div id="hero"></div></div><nav id="strip" aria-label="Days"></nav><div id="main"></div>';
-render();
+document.getElementById('root').innerHTML='<div id="heroWrap"><canvas id="snow" aria-hidden="true"></canvas><div class="lane" aria-hidden="true"><div class="bob">'+sleigh()+'</div></div><div id="hero"><div><div class="eyebrow">Dec 24 to 26, 2026</div><h1>The Christmas plan</h1></div><div id="board" class="board" role="img" aria-label="Countdown to the Christmas Eve service"></div><div class="biglabel" id="boardlabel">until the Christmas Eve service</div><div class="herorow"><div class="ring" id="ringbox" role="img"></div><div class="stats"><div class="stat"><b>8</b><span>Christmas Eve</span></div><div class="stat"><b>16</b><span>Brunch</span></div></div></div></div></div><nav id="strip" aria-label="Days"></nav><div id="main"></div>';
+buildBoard();render();boot();
+setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
 
 (function snow(){
  var cv=document.getElementById('snow'),wrap=document.getElementById('heroWrap');if(!cv||!cv.getContext)return;
