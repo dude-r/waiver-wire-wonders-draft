@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Christmas 2026 plan</title><meta name="robots" content="noindex,nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,800;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><style id="css">
+/* Layout idea: a pine-night hero with snowfall and one huge countdown numeral carries the mood; everything below is quiet. Next-up card, a date strip that filters, then day sections (timed days get a time rail), menus last. */
+:root{--bg:#f0f4f1;--surface:#ffffff;--sunk:#e4ebe7;--ink:#10211a;--muted:#5c6d65;--line:#d9e2dd;--accent:#17694c;--on-accent:#ffffff;--berry:#b3243b;--berry-bg:#f9e0e4;--gold:#93620a;--gold-bg:#f7ebd0;--done-bg:#dff0e7;--pine:#0e3a2c;--pine2:#1a5c45;--cream:#f7f1e3;--candle:#f0c268;--shadow:0 1px 2px rgba(16,33,26,.05),0 8px 24px rgba(16,33,26,.06);--display:"Fraunces","Iowan Old Style",Georgia,serif;--body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#09130f;--surface:#111e19;--sunk:#1a2a24;--ink:#e9f1ec;--muted:#94a89e;--line:#22352d;--accent:#6bd1a4;--on-accent:#06261a;--berry:#f47d90;--berry-bg:#3e1f28;--gold:#e9bb66;--gold-bg:#372c14;--done-bg:#17352a;--pine:#0c3024;--pine2:#15503c;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#09130f;--surface:#111e19;--sunk:#1a2a24;--ink:#e9f1ec;--muted:#94a89e;--line:#22352d;--accent:#6bd1a4;--on-accent:#06261a;--berry:#f47d90;--berry-bg:#3e1f28;--gold:#e9bb66;--gold-bg:#372c14;--done-bg:#17352a;--pine:#0c3024;--pine2:#15503c;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+#root{max-width:740px;margin:0 auto;padding:14px 16px 72px;display:flex;flex-direction:column;gap:20px}
+#main{display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;font-weight:800;letter-spacing:-.015em}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--candle);outline-offset:2px}
+
+#heroWrap{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(120% 90% at 85% 0%,var(--pine2),var(--pine) 62%);color:var(--cream);box-shadow:var(--shadow)}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hero{position:relative;padding:22px 20px 20px;display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--candle)}
+#hero h1{font-size:26px;font-weight:500;font-style:italic;line-height:1.1}
+.count{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.big{font:800 112px/.82 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--cream)}
+.big.word{font-size:64px;line-height:.95}
+.biglabel{font-size:15px;font-weight:600;margin-top:10px;opacity:.9}
+.ring{flex:none;width:104px;height:104px;position:relative}
+.ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.ring .track{stroke:rgba(247,241,227,.18)}.ring .fill{stroke:var(--candle);transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.ring b{font:800 26px var(--display);font-variant-numeric:tabular-nums}
+.ring span{font-size:11px;font-weight:600;opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:rgba(247,241,227,.09);border:1px solid rgba(247,241,227,.14);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.stat b{font:800 24px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;font-weight:600;opacity:.85}
+
+.note{border-radius:14px;padding:11px 14px;font-size:14px;font-weight:600;background:var(--gold-bg);color:var(--gold)}
+
+.next{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.kicker{padding:14px 16px 6px;display:flex;justify-content:space-between;align-items:baseline}
+.kicker h2{font-size:19px}
+.kicker span{font-size:13px;font-weight:600;color:var(--muted)}
+
+#strip{position:sticky;top:0;z-index:5;background:var(--bg);margin:-6px -16px;padding:8px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+#strip::-webkit-scrollbar{display:none}
+.day{flex:1 0 76px;scroll-snap-align:start;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:9px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .15s,background .2s}
+.day:active{transform:scale(.96)}
+.day small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.day b{font:800 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.day i{display:block;width:100%;height:4px;border-radius:9px;background:var(--sunk);margin-top:5px;overflow:hidden}
+.day i u{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .4s}
+.day em{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.day[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:var(--cream)}
+.day[aria-pressed="true"] small,.day[aria-pressed="true"] em{color:var(--candle)}
+.day[aria-pressed="true"] i{background:rgba(247,241,227,.2)}.day[aria-pressed="true"] i u{background:var(--candle)}
+.day.today b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--berry);margin-left:4px;vertical-align:middle}
+
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px;color:var(--muted);font-weight:500}
+.switch{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap}
+.switch[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.sechead{width:100%;border:0;background:none;text-align:left;padding:16px;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center}
+.mini{width:44px;height:44px;position:relative}
+.mini svg{width:44px;height:44px;transform:rotate(-90deg)}
+.mini .track{stroke:var(--sunk)}.mini .fill{stroke:var(--accent);transition:stroke-dashoffset .5s}
+.mini b{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.sec.complete .mini b{color:var(--accent);font-size:17px}
+.sechead h2{font-size:21px;line-height:1.15}
+.sechead p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.chev{color:var(--muted);font-size:18px;transition:transform .2s}
+.sec.closed .chev{transform:rotate(-90deg)}
+.sec.closed .rows{display:none}
+
+.task{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 14px 12px 12px;border-top:1px solid var(--line);position:relative}
+.task.late::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--berry)}
+.timed .task{grid-template-columns:54px auto 1fr auto}
+.time{font-size:12.5px;font-weight:700;color:var(--muted);padding-top:7px;font-variant-numeric:tabular-nums;text-align:right}
+.check{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0;transition:background .2s,border-color .2s,transform .15s}
+.check:active{transform:scale(.88)}
+.check svg{width:16px;height:16px;stroke:var(--on-accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.s1 .check{border-color:var(--gold);background:var(--gold-bg)}
+.s1 .check::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.s1 .check svg{display:none}
+.s2 .check{border-color:var(--accent);background:var(--accent)}.s2 .check svg{opacity:1}
+.pop .check{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.tbody{min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:4px}
+.ttitle{font-weight:600;line-height:1.3}
+.s2 .ttitle{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--muted)}
+.tnote{font-size:13.5px;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.meta:empty{display:none}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--sunk);color:var(--muted)}
+.tag.who{background:var(--pine);color:var(--cream)}
+.tag.late{background:var(--berry-bg);color:var(--berry)}
+.state{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--muted);margin-top:3px;white-space:nowrap}
+.s1 .state{background:var(--gold-bg);border-color:transparent;color:var(--gold)}
+.s2 .state{background:var(--done-bg);border-color:transparent;color:var(--accent)}
+.empty{padding:20px 16px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-weight:500;font-size:14px}
+
+.menuhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:-8px}
+.menuhead h2{font-size:21px}
+.menus{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 8px;scrollbar-width:none}
+.menus::-webkit-scrollbar{display:none}
+.menu{flex:0 0 min(82%,300px);scroll-snap-align:center;background:var(--pine);color:var(--cream);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.menu h3{font-size:22px;font-weight:500;font-style:italic;line-height:1.1}
+.menu .sub{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--candle)}
+.menu ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;font-size:14.5px}
+.menu li{padding:7px 0;border-top:1px solid rgba(247,241,227,.14)}
+.flag{align-self:flex-start;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--candle);color:#3a2a06}
+.menu .foot{font-size:13px;opacity:.8}
+footer{color:var(--muted);font-size:13px;text-align:center}
+@media (max-width:380px){.big{font-size:92px}.ring,.ring svg{width:92px;height:92px}.stat b{font-size:21px}}
+</style></head><body><div id="root"></div><script type="application/json" id="state">{"v":1,"s":{}}</script><script id="app">
+(function(){
+var SECS=[
+{id:'decide',tab:'before',h:'Decide',p:'Settle these first so shopping is one trip.',tasks:[
+ {id:'d1',t:'Confirm self-serve soup with the table staying in the grand room',n:'Suggested setup. Change it if the room gets tight with gifts.',due:'2026-12-20'},
+ {id:'d2',t:'Count soup bowls: need 8 matching',n:'Buy new ones only if you are short.',due:'2026-12-20'},
+ {id:'d3',t:'Find the Gin and Tidings recipe, or test the estimate',n:'Recipe not confirmed yet. See the drink card below.',due:'2026-12-20'},
+ {id:'d4',t:'Lock the brunch menu for 16',n:'One vegan plate for Lauren. The rest does not need to be vegan.',due:'2026-12-20'}]},
+{id:'shop',tab:'before',h:'Shop',p:'Done by Tuesday so nothing depends on Christmas Eve store hours.',tasks:[
+ {id:'s1',t:'Ice bucket for the drink station',due:'2026-12-22'},
+ {id:'s2',t:'Gin, cranberry juice, club soda, limes, ice',due:'2026-12-22'},
+ {id:'s3',t:'Soup bowls, if the count came up short',due:'2026-12-22'},
+ {id:'s4',t:'Christmas Eve groceries',n:'Minestrone ingredients, bread, veggies and hummus, cheese and sausage, noodles and butter for Cece.',due:'2026-12-22'},
+ {id:'s5',t:'Brunch groceries for 16',n:'Eggs and egg bake fillings, bacon or sausage, fruit, cinnamon rolls, coffee, juice, sparkling wine.',due:'2026-12-22'},
+ {id:'s6',t:'Wrapping paper, tape, tags',due:'2026-12-20'}]},
+{id:'wrap',tab:'before',h:'Wrap gifts',p:'Finished two days early so none of it lands on Christmas Eve.',tasks:[
+ {id:'w1',t:'Wrap the gifts for Christmas Eve',due:'2026-12-22'},
+ {id:'w2',t:'Wrap the gifts for Christmas Day',due:'2026-12-22'},
+ {id:'w3',t:'Wrap the gifts for the Hoerchner family brunch',n:'Added by Claude. Remove it if these are already done.',due:'2026-12-22'}]},
+{id:'d23',tab:'d23',h:'Prep day',p:'Wednesday, Dec 23. Cook first, clean the kitchen last.',tasks:[
+ {id:'p1',t:'Make the vegan minestrone',n:'It reheats better on day two.',due:'2026-12-23'},
+ {id:'p2',t:'Clean the playroom',due:'2026-12-23'},
+ {id:'p3',t:'Clean the downstairs bathroom',due:'2026-12-23'},
+ {id:'p4',t:'Clean the grand room',due:'2026-12-23'},
+ {id:'p5',t:'Clean the kitchen',due:'2026-12-23'},
+ {id:'p6',t:'Set up the drink station',n:'Ice bucket, gin, mixers, glasses. Ice goes in on the day.',due:'2026-12-23'},
+ {id:'p7',t:'Set out bowls, spoons and napkins for 8',due:'2026-12-23'}]},
+{id:'d24',tab:'d24',timed:1,h:'Christmas Eve',p:'Thursday, Dec 24. 8 people. Service at 4:00, home between 5:00 and 5:30.',tasks:[
+ {id:'e1',t:'Prep the veggie tray and the cheese board, cover and chill',time:'By 3:00',due:'2026-12-24'},
+ {id:'e2',t:'Christmas Eve service at Emmanuel Lutheran',time:'4:00',due:'2026-12-24'},
+ {id:'e3',t:'Bring the cheese soup, ready to serve, and crackers',who:'Papa',due:'2026-12-24'},
+ {id:'e4',t:'Bring a couple of gifts to open tonight',who:'Nana',due:'2026-12-24'},
+ {id:'e5',t:'Reheat both soups, warm the bread, set out the appetizers',time:'5:15',due:'2026-12-24'},
+ {id:'e6',t:'Boil buttered noodles for Cece',time:'5:15',due:'2026-12-24'},
+ {id:'e7',t:'Fill the ice bucket and mix the Gin and Tidings',time:'5:30',due:'2026-12-24'},
+ {id:'e8',t:'Open the Christmas Eve gifts',time:'After',due:'2026-12-24'}]},
+{id:'d25',tab:'d25',timed:1,h:'Christmas Day',p:'Friday, Dec 25. Morning at home, then Nana and Papa\u2019s.',tasks:[
+ {id:'c1',t:'Christmas morning at home',time:'AM',due:'2026-12-25'},
+ {id:'c2',t:'Head to Nana and Papa\u2019s',time:'Midday',due:'2026-12-25'},
+ {id:'c3',t:'Reset the grand room and kitchen for brunch',time:'Eve',due:'2026-12-25'},
+ {id:'c4',t:'Assemble the egg bakes and refrigerate',n:'Two pans is an estimate for 16. Check your recipe\u2019s serving count.',time:'Eve',due:'2026-12-25'}]},
+{id:'d26',tab:'d26',h:'Boxing Day brunch',p:'Saturday, Dec 26. 16 people, late morning. Presents with the Hoerchner family.',tasks:[
+ {id:'b1',t:'Bake the egg bakes',due:'2026-12-26'},
+ {id:'b2',t:'Cook the bacon or sausage',due:'2026-12-26'},
+ {id:'b3',t:'Set out fruit, cinnamon rolls, coffee and juice',due:'2026-12-26'},
+ {id:'b4',t:'Make the vegan plate for Lauren',due:'2026-12-26'},
+ {id:'b5',t:'Mimosa setup at the drink station',n:'Optional.',due:'2026-12-26'},
+ {id:'b6',t:'Presents with the Hoerchner family',due:'2026-12-26'}]}];
+var TABS=[['all','All','\u2217',''],['before','Before','Prep','2026-12-22'],['d23','Wed','23','2026-12-23'],['d24','Thu','24','2026-12-24'],['d25','Fri','25','2026-12-25'],['d26','Sat','26','2026-12-26']];
+var MENUS=[
+{h:'Christmas Eve soup supper',sub:'8 people \u00b7 self-serve',items:['Cheese soup and crackers (Papa)','Vegan minestrone','Warm bread or rolls','Veggie tray with hummus','Cheese and sausage board','Buttered noodles for Cece']},
+{h:'Gin and Tidings',sub:'Per glass',flag:'Recipe not confirmed',items:['2 oz gin','3 oz cranberry juice','Top with club soda','Ice and a lime wedge'],foot:'The amounts are an estimate built from the three ingredients you named. Taste one before the 24th.'},
+{h:'Boxing Day brunch',sub:'16 people \u00b7 late morning',flag:'Proposed menu',items:['Egg bake, assembled the night before','Bacon or sausage','Fruit','Cinnamon rolls or coffee cake','Coffee, juice, optional mimosas','One vegan plate for Lauren']}];
+var LABEL=['To do','In progress','Done'];
+var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+
+var state={v:1,s:{}};
+try{var raw=JSON.parse(document.getElementById('state').textContent);if(raw&&raw.s)state.s=raw.s}catch(e){}
+var tab='all',hideDone=false,msg='',openSec={},popId='';
+try{tab=sessionStorage.getItem('xmas-tab')||'all';hideDone=sessionStorage.getItem('xmas-hide')==='1';openSec=JSON.parse(sessionStorage.getItem('xmas-open')||'{}')||{}}catch(e){}
+if(!TABS.some(function(t){return t[0]===tab}))tab='all';
+
+function st(id){var v=state.s[id]|0;return v===1||v===2?v:0}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function daysTo(iso){var a=new Date(today()+'T00:00:00'),b=new Date(iso+'T00:00:00');return Math.round((b-a)/864e5)}
+function dueLabel(iso){var d=new Date(iso+'T00:00:00');return 'By '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+d.getDate()}
+function tally(list){var n=0,d=0;list.forEach(function(t){n++;if(st(t.id)===2)d++});return [d,n]}
+function allTasks(){return SECS.reduce(function(a,s){return a.concat(s.tasks)},[])}
+function tasksFor(k){return k==='all'?allTasks():SECS.filter(function(s){return s.tab===k}).reduce(function(a,s){return a.concat(s.tasks)},[])}
+function ring(cls,size,r,w,pct){var C=2*Math.PI*r,c=size/2;return '<svg viewBox="0 0 '+size+' '+size+'"><circle class="track" cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke-width="'+w+'"/><circle class="fill" cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pct/100)).toFixed(1)+'"/></svg>'}
+
+function taskRow(t,opts){
+ var v=st(t.id),late=v!==2&&t.due<today(),tags='';
+ if(t.who)tags+='<span class="tag who">'+esc(t.who)+'</span>';
+ if(opts.due&&v!==2)tags+='<span class="tag">'+dueLabel(t.due)+'</span>';
+ if(t.time&&!opts.timed)tags+='<span class="tag">'+esc(t.time)+'</span>';
+ if(late)tags+='<span class="tag late">Late</span>';
+ return '<div class="task s'+v+(late?' late':'')+(popId===t.id?' pop':'')+'">'+(opts.timed?'<span class="time">'+esc(t.time||'')+'</span>':'')+
+  '<button class="check" data-id="'+t.id+'" aria-label="'+(v===2?'Mark not done: ':'Mark done: ')+esc(t.t)+'">'+CHECK+'</button>'+
+  '<div class="tbody"><span class="ttitle">'+esc(t.t)+'</span>'+(t.n?'<span class="tnote">'+esc(t.n)+'</span>':'')+'<span class="meta">'+tags+'</span></div>'+
+  (v===2?'<span class="state">Done</span>':'<button class="state" data-prog="'+t.id+'" aria-label="'+(v===1?'Set back to to do: ':'Mark in progress: ')+esc(t.t)+'">'+(v===1?'In progress':'Start')+'</button>')+'</div>';
+}
+
+function renderHero(){
+ var all=tally(allTasks()),pct=all[1]?Math.round(all[0]/all[1]*100):0,dd=daysTo('2026-12-24'),big,label,word='';
+ if(dd>0){big=dd;label=(dd===1?'day':'days')+' until Christmas Eve'}
+ else if(dd===0){big='Today';label='It is Christmas Eve';word=' word'}
+ else if(daysTo('2026-12-26')>=0){big='Now';label='The holiday weekend is here';word=' word'}
+ else{big='Done';label='That was Christmas 2026';word=' word'}
+ document.getElementById('hero').innerHTML='<div><div class="eyebrow">Dec 24 to 26, 2026</div><h1>The Christmas plan</h1></div>'+
+  '<div class="count"><div><div class="big'+word+'">'+big+'</div><div class="biglabel">'+label+'</div></div>'+
+  '<div class="ring" role="img" aria-label="'+pct+' percent of tasks done">'+ring('',104,44,9,pct)+'<div><b>'+pct+'%</b><span>done</span></div></div></div>'+
+  '<div class="stats"><div class="stat"><b>8</b><span>Christmas Eve</span></div><div class="stat"><b>16</b><span>Brunch</span></div><div class="stat"><b>'+(all[1]-all[0])+'</b><span>Tasks left</span></div></div>';
+}
+function renderStrip(){
+ var el=document.getElementById('strip'),x=el.scrollLeft,now=today(),h='';
+ TABS.forEach(function(t){var c=tally(tasksFor(t[0]));
+  h+='<button class="day'+(t[3]===now?' today':'')+'" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'" aria-label="'+t[1]+' '+t[2]+', '+c[0]+' of '+c[1]+' done"><small>'+t[1]+'</small><b>'+t[2]+'</b><em>'+c[0]+'/'+c[1]+'</em><i><u style="width:'+(c[1]?c[0]/c[1]*100:0)+'%"></u></i></button>'});
+ el.innerHTML=h;el.scrollLeft=x;
+}
+function renderMain(){
+ var h='';
+ if(msg)h+='<div class="note" role="status">'+esc(msg)+'</div>';
+ if(tab==='all'){
+  var todo=allTasks().filter(function(t){return st(t.id)!==2}).sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0}).slice(0,3);
+  if(todo.length)h+='<section class="next"><div class="kicker"><h2>Next up</h2><span>Soonest due first</span></div>'+todo.map(function(t){return taskRow(t,{due:1})}).join('')+'</section>';
+  else h+='<section class="next"><div class="kicker"><h2>Everything is done</h2><span>Enjoy the weekend</span></div></section>';
+ }
+ h+='<div class="toolbar"><span>Tap the circle when it is done. Tap Start when it is underway.</span><button class="switch" id="hide" aria-pressed="'+hideDone+'">Hide done</button></div>';
+ SECS.forEach(function(s){
+  if(tab!=='all'&&s.tab!==tab)return;
+  var c=tally(s.tasks),pct=c[1]?c[0]/c[1]*100:0,complete=c[0]===c[1],rows='';
+  var closed=(s.id in openSec)?!openSec[s.id]:(complete&&tab==='all');
+  s.tasks.forEach(function(t){if(hideDone&&st(t.id)===2)return;rows+=taskRow(t,{timed:s.timed,due:s.tab==='before'})});
+  h+='<section class="sec'+(complete?' complete':'')+(closed?' closed':'')+(s.timed?' timed':'')+'"><button class="sechead" data-sec="'+s.id+'" aria-expanded="'+!closed+'"><span class="mini">'+ring('',44,18,5,pct)+'<b>'+(complete?'\u2713':c[0]+'/'+c[1])+'</b></span><span><h2>'+esc(s.h)+'</h2><p>'+esc(s.p)+'</p></span><span class="chev" aria-hidden="true">\u25BE</span></button><div class="rows">'+(rows||'<div class="empty">All done here.</div>')+'</div></section>'});
+ h+='<div class="menuhead"><h2>Menus</h2><span class="tnote">Swipe</span></div><div class="menus">';
+ MENUS.forEach(function(m){h+='<article class="menu"><span class="sub">'+esc(m.sub)+'</span><h3>'+esc(m.h)+'</h3>'+(m.flag?'<span class="flag">'+esc(m.flag)+'</span>':'')+'<ul>'+m.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'+(m.foot?'<span class="foot">'+esc(m.foot)+'</span>':'')+'</article>'});
+ h+='</div><footer>Changes save for everyone with this link.</footer>';
+ document.getElementById('main').innerHTML=h;
+}
+function render(){renderHero();renderStrip();renderMain();popId=''}
+
+var API='https://jntzdjkofwulehyzsjvz.supabase.co/rest/v1/xmas_status',KEY='sb_publishable_6XBSr2DdQf_uPJ20CEoacg_va6OO9BI';
+var pending={},OFFLINE='Saving is not connected right now. Changes will not be shared until it reconnects.';
+function setMsg(m){if(msg!==m){msg=m;return true}return false}
+function pull(){
+ return fetch(API+'?select=id,status',{headers:{apikey:KEY},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(rows){
+  var changed=false;
+  rows.forEach(function(row){if(pending[row.id])return;var v=row.status|0;if(v<0||v>2)v=0;if(st(row.id)!==v){state.s[row.id]=v;changed=true}});
+  if(setMsg('')||changed)render();
+ }).catch(function(){if(setMsg(OFFLINE))render()});
+}
+function push(id,v,prev){
+ pending[id]=(pending[id]||0)+1;
+ fetch(API+'?on_conflict=id',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:id,status:v,updated_at:new Date().toISOString()})})
+ .then(function(r){if(!r.ok)throw new Error(r.status);if(setMsg(''))render()})
+ .catch(function(){state.s[id]=prev;setMsg('That change did not save. Check your connection and tap it again.');render()})
+ .then(function(){pending[id]--;if(!pending[id])delete pending[id]});
+}
+function setStatus(id,v){var prev=st(id);state.s[id]=v;popId=id;render();push(id,v,prev)}
+
+document.addEventListener('click',function(e){
+ var c=e.target.closest('[data-id]');
+ if(c){var id=c.getAttribute('data-id');setStatus(id,st(id)===2?0:2);return}
+ var p=e.target.closest('[data-prog]');
+ if(p){var pid=p.getAttribute('data-prog');setStatus(pid,st(pid)===1?0:1);return}
+ var b=e.target.closest('[data-tab]');
+ if(b){tab=b.getAttribute('data-tab');try{sessionStorage.setItem('xmas-tab',tab)}catch(e2){}render();return}
+ var s=e.target.closest('[data-sec]');
+ if(s){var sid=s.getAttribute('data-sec'),isClosed=s.parentNode.classList.contains('closed');openSec[sid]=isClosed;try{sessionStorage.setItem('xmas-open',JSON.stringify(openSec))}catch(e4){}renderMain();return}
+ if(e.target.closest('#hide')){hideDone=!hideDone;try{sessionStorage.setItem('xmas-hide',hideDone?'1':'0')}catch(e3){}renderMain()}
+});
+
+document.getElementById('root').innerHTML='<div id="heroWrap"><canvas id="snow" aria-hidden="true"></canvas><div id="hero"></div></div><nav id="strip" aria-label="Days"></nav><div id="main"></div>';
+render();
+
+(function snow(){
+ var cv=document.getElementById('snow'),wrap=document.getElementById('heroWrap');if(!cv||!cv.getContext)return;
+ var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var ctx=cv.getContext('2d');if(!ctx)return;var W=0,H=0,flakes=[],dpr=Math.min(window.devicePixelRatio||1,2);
+ function size(){W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+ function make(top){return {x:Math.random()*W,y:top?-5:Math.random()*H,r:.8+Math.random()*2.2,v:.25+Math.random()*.7,d:Math.random()*6.28,o:.25+Math.random()*.55}}
+ function draw(){ctx.clearRect(0,0,W,H);for(var i=0;i<flakes.length;i++){var f=flakes[i];ctx.globalAlpha=f.o;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fillStyle='#f7f1e3';ctx.fill()}}
+ function tick(){for(var i=0;i<flakes.length;i++){var f=flakes[i];f.y+=f.v;f.d+=.01;f.x+=Math.sin(f.d)*.3;if(f.y>H+5)flakes[i]=make(true)}draw();if(wrap.getBoundingClientRect().bottom>0||true)requestAnimationFrame(tick)}
+ size();for(var i=0;i<46;i++)flakes.push(make(false));draw();
+ window.addEventListener('resize',function(){size();draw()});
+ if(!still)requestAnimationFrame(tick);
+})();
+
+pull();
+setInterval(function(){if(document.visibilityState==='visible')pull()},6000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull()});
+})();
+</script></body></html>
