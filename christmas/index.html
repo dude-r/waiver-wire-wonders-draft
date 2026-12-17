@@ -316,7 +316,7 @@ function boot(){
  cells.forEach(function(el,i){var n=6+i*3,id=setInterval(function(){n--;if(n>0){setCell(i,String(Math.floor(Math.random()*10)),true);return}clearInterval(id);var tt=boardChars();if(tt){cur[i]=tt[i];setCell(i,tt[i],true)}left--;if(!left){booted=true;tick()}},60)});
 }
 var hoTimer=null,hoAudio=null;
-try{hoAudio=new Audio('hohoho.mp3');hoAudio.preload='auto'}catch(e){}
+try{hoAudio=new Audio('toot.mp3');hoAudio.preload='auto'}catch(e){}
 function hoho(){
  var b=document.getElementById('ho');if(b){b.classList.add('on');clearTimeout(hoTimer);hoTimer=setTimeout(function(){b.classList.remove('on')},2400)}
  try{if(hoAudio){hoAudio.currentTime=0;var p=hoAudio.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}
@@ -457,7 +457,7 @@ document.addEventListener('submit',function(e){
  var input=f.querySelector('input'),title=input.value.trim().slice(0,120);if(title)addItem(f.getAttribute('data-add'),title,input);
 });
 
-document.getElementById('root').innerHTML='<div id="heroWrap"><canvas id="snow" aria-hidden="true"></canvas><div id="hero"><div><div class="eyebrow">Dec 24 to 26, 2026</div><h1>The Christmas plan</h1></div><div id="board" class="board" role="img" aria-label="Countdown to the Christmas Eve service"></div><div class="biglabel" id="boardlabel">until the Christmas Eve service</div><div class="herorow"><div class="ring" id="ringbox" role="img"></div><div class="stats"><div class="stat"><b>8</b><span>Christmas Eve</span></div><div class="stat"><b>16</b><span>Brunch</span></div></div></div></div><div class="lane"><button class="bob" id="santa" type="button" aria-label="Santa in his sleigh. Tap to hear him.">'+sleigh()+'<span class="ho" id="ho" aria-hidden="true">Ho Ho Ho!</span></button></div></div><nav id="strip" aria-label="Days"></nav><div id="main"></div>';
+document.getElementById('root').innerHTML='<div id="heroWrap"><canvas id="snow" aria-hidden="true"></canvas><div id="hero"><div><div class="eyebrow">Dec 24 to 26, 2026</div><h1>The Christmas plan</h1></div><div id="board" class="board" role="img" aria-label="Countdown to the Christmas Eve service"></div><div class="biglabel" id="boardlabel">until the Christmas Eve service</div><div class="herorow"><div class="ring" id="ringbox" role="img"></div><div class="stats"><div class="stat"><b>8</b><span>Christmas Eve</span></div><div class="stat"><b>16</b><span>Brunch</span></div></div></div></div><div class="lane"><button class="bob" id="santa" type="button" aria-label="Santa in his sleigh. Tap to hear him.">'+sleigh()+'<span class="ho" id="ho" aria-hidden="true">Excuse me!</span></button></div></div><nav id="strip" aria-label="Days"></nav><div id="main"></div>';
 buildBoard();render();boot();
 setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
 
