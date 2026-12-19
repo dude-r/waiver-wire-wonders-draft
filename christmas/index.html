@@ -71,11 +71,11 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .sec.closed .chev{transform:rotate(-90deg)}
 .sec.closed .rows{display:none}
 
-.task{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 14px 12px 12px;border-top:1px solid var(--line);position:relative}
+.task{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:start;padding:12px 16px;border-top:1px solid var(--line);position:relative}
 .task.late::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--berry)}
 .timed .task{grid-template-columns:54px auto 1fr auto}
 .time{font-size:12.5px;font-weight:700;color:var(--muted);padding-top:7px;font-variant-numeric:tabular-nums;text-align:right}
-.check{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0;transition:background .2s,border-color .2s,transform .15s}
+.check{flex:none;justify-self:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0;transition:background .2s,border-color .2s,transform .15s}
 .check:active{transform:scale(.88)}
 .check svg{width:16px;height:16px;stroke:var(--on-accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .s1 .check{border-color:var(--gold);background:var(--gold-bg)}
