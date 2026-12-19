@@ -83,6 +83,17 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .s1 .check svg{display:none}
 .s2 .check{border-color:var(--accent);background:var(--accent)}.s2 .check svg{opacity:1}
 .pop .check{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@property --sweep{syntax:'<angle>';inherits:false;initial-value:0deg}
+.task .check.fill{position:relative;animation:fillBtn .7s both;animation-delay:var(--d,0ms)}
+.check.fill svg{position:relative;z-index:1}
+.check.fill svg path{stroke-dasharray:15;animation:fillTick .7s both;animation-delay:var(--d,0ms)}
+.check.fill::before,.check.fill::after{content:"";position:absolute;border-radius:50%;pointer-events:none;animation-duration:.7s;animation-fill-mode:both;animation-delay:var(--d,0ms)}
+.check.fill::before{inset:-2px;z-index:1;background:conic-gradient(var(--accent) var(--sweep),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px));animation-name:fillRing}
+.check.fill::after{inset:0;background:var(--accent);animation-name:fillFlood}
+@keyframes fillRing{0%{--sweep:0deg;animation-timing-function:cubic-bezier(.45,0,.25,1)}40%,100%{--sweep:360deg}}
+@keyframes fillFlood{0%,35%{transform:scale(0);animation-timing-function:cubic-bezier(.3,1.25,.6,1)}70%,100%{transform:scale(1)}}
+@keyframes fillTick{0%,60%{stroke-dashoffset:15;animation-timing-function:ease-out}92%,100%{stroke-dashoffset:0}}
+@keyframes fillBtn{0%,69%{background:var(--surface);border-color:var(--line)}70%{background:var(--accent);border-color:var(--accent)}80%{transform:scale(1)}90%{transform:scale(1.1)}100%{background:var(--accent);border-color:var(--accent);transform:scale(1)}}
 @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 .tbody{min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:4px}
 .ttitle{font-weight:600;line-height:1.3}
@@ -260,6 +271,7 @@ SHOP.tasks=[['Drink station','Ice bucket'],['Drink station','Gin'],['Drink stati
 TABS.splice(2,0,['shop','Shop','List','']);TABS.push(['menus','Food','Menus','']);
 var SEG=['To do','Doing','Done'];
 var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+var held={};
 var BASE='https://jntzdjkofwulehyzsjvz.supabase.co/rest/v1/',KEY='sb_publishable_6XBSr2DdQf_uPJ20CEoacg_va6OO9BI';
 var OFFLINE='Saving is not connected right now. Changes will not be shared until it reconnects.';
 
@@ -287,7 +299,8 @@ function ring(size,r,w,pct){var C=2*Math.PI*r,c=size/2;return '<svg viewBox="0 0
 
 function taskRow(t,opts){
  var v=st(t.id),late=!opts.list&&v!==2&&t.due<today(),id=esc(t.id);
- var check='<button class="check" data-id="'+id+'" aria-label="'+(v===2?'Mark not done: ':'Mark done: ')+esc(t.t)+'">'+CHECK+'</button>';
+ var age=held[t.id]?Date.now()-held[t.id]:1e9,fl=v===2&&age<700;
+ var check='<button class="check'+(fl?' fill" style="--d:-'+age+'ms':'')+'" data-id="'+id+'" aria-label="'+(v===2?'Mark not done: ':'Mark done: ')+esc(t.t)+'">'+CHECK+'</button>';
  var rm=t.custom?'<button class="rm" data-rm="'+id+'" aria-label="Remove '+esc(t.t)+'">Remove</button>':'';
  if(opts.compact){var w0=whoOf(t);return '<div class="task item s'+v+(late?' late':'')+(popId===t.id?' pop':'')+'">'+check+'<div class="tbody"><span class="ttitle">'+esc(t.t)+'</span><span class="meta"><span class="tag">'+dueLabel(t.due)+'</span>'+(w0?'<span class="tag who">'+esc(w0)+'</span>':'')+(late?'<span class="tag late">Late</span>':'')+'</span></div></div>'}
  if(opts.list)return '<div class="task item s'+v+(popId===t.id?' pop':'')+'">'+check+'<div class="tbody"><span class="ttitle">'+esc(t.t)+'</span>'+(t.n?'<span class="tnote">'+esc(t.n)+'</span>':'')+'</div>'+rm+'</div>';
@@ -375,7 +388,7 @@ function renderMain(){
  if(tab==='menus'){main.innerHTML=h+'<div class="menus stack">'+menuCards()+'</div>';return}
  var first='';
  if(tab==='all'){
-  var todo=allTasks().filter(function(t){return st(t.id)!==2}).sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0}).slice(0,3);
+  var todo=allTasks().filter(function(t){return st(t.id)!==2||held[t.id]}).sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0}).slice(0,3);
   if(todo.length)h+='<section class="next"><div class="kicker"><h2>Next up</h2><span>Soonest due first</span></div>'+todo.map(function(t){return taskRow(t,{compact:1})}).join('')+'</section>';
   else h+='<section class="next"><div class="kicker"><h2>Everything is done</h2><span>Enjoy the weekend</span></div></section>';
   SECS.some(function(s){var c=tally(secTasks(s));if(!s.list&&c[0]<c[1]){first=s.id;return true}return false});
@@ -426,7 +439,7 @@ function cheerAt(c,t){
 function cheer(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!cheerCtx)cheerCtx=new AC();if(cheerCtx.state==='suspended')cheerCtx.resume();cheerAt(cheerCtx,cheerCtx.currentTime+0.01)}catch(e){}}
 function setStatus(id,v){
  var prev=st(id);if(prev===v)return;popId=id;
- if(v===2)cheer();
+ if(v===2){held[id]=Date.now();cheer();setTimeout(function(){delete held[id];render()},900)}
  if(ITEMS[id]){ITEMS[id].status=v;render();track(id,req('PATCH','xmas_items?id=eq.'+encodeURIComponent(id),{status:v},'return=minimal')).then(ok,function(){if(ITEMS[id])ITEMS[id].status=prev;fail()})}
  else{S[id]=v;render();track(id,req('POST','xmas_status?on_conflict=id',{id:id,status:v,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal')).then(ok,function(){S[id]=prev;fail()})}
 }
