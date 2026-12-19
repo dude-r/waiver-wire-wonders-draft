@@ -488,7 +488,7 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
  var scene={houses:[{id:1,mouth:[297,490]},{id:2,mouth:[624,488]},{id:3,mouth:[974,493]},{id:4,mouth:[1286,496]}]};
  var sources={};
  ['deer-0','deer-1','deer-2','deer-3','drive','reach','release','gift-0','gift-1','gift-2','gift-3','gift-4','gift-5','pine-0','pine-1','pine-2','village','light-1','light-2','light-3','light-4','sky','smoke','snow','spark'].forEach(function(k){sources[k]='art/'+k+'.webp'});
- var S={base:false,done:0,total:0,delivered:0,armed:null,flash:[-9,-9,-9,-9],hit:[-1,-1,-1,-1],cel:0,gi:0};
+ var S={base:false,done:0,total:0,delivered:0,armed:null,flash:[-9,-9,-9,-9],big:[-9,-9,-9,-9],hit:[-1,-1,-1,-1],cel:0,gi:0};
  var ft=still?8:3.7,time=0,sx=0,sy=0;
  function draw(k,x,y,w,h,a){
   if(h===undefined)h=w;if(a===undefined)a=1;
@@ -504,7 +504,7 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
   var H=scene.houses,rate=1,i,j;
   if(!S.armed&&!S.cel&&S.done>S.delivered)S.armed={h:S.delivered%4,live:false,landed:false};
   var A=S.armed,t=ft%14;
-  if(A){var st=(H[A.h].mouth[0]-128+762)/170;if(!A.live&&t<st-.6)A.live=true;if(!A.live||t<st-1.3)rate=3.2}
+  if(A){var st=(H[A.h].mouth[0]-128+762)/170;if(!A.live&&t<st-.6)A.live=true;if(!A.live||t<st-1.3)rate=2.6}
   if(S.cel>0){rate=1.5;S.cel=Math.max(0,S.cel-dt)}
   ft+=dt*rate;t=ft%14;
   var pass=Math.floor(ft/14),X=t*170-762,allDone=S.total>0&&S.delivered>=S.total;
@@ -516,14 +516,12 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
   var pose='drive';
   for(i=0;i<4;i++){
    var id=H[i].id,x=H[i].mouth[0],y=H[i].mouth[1],start=(x-128+762)/170,d=t-start;
-   var dropping=S.cel>0||(A&&A.live&&A.h===i);
-   if(dropping){
-    if(d>-.55&&d<-.09)pose='reach';
-    if(d>=-.09&&d<.29)pose='release';
-    if(d>=.76&&d<1.2){
-     if(S.cel>0){if(S.hit[i]!==pass){S.hit[i]=pass;S.flash[i]=time}}
-     else if(!A.landed){A.landed=true;S.flash[i]=time;S.gi++;if(S.delivered<S.done)S.delivered++;setMercury(S.delivered,S.total,true);allDone=S.total>0&&S.delivered>=S.total;if(allDone)S.celNext=true}
-    }
+   var mine=!S.cel&&A&&A.live&&A.h===i;
+   if(d>-.55&&d<-.09)pose='reach';
+   if(d>=-.09&&d<(mine?.46:.29))pose='release';
+   if(d>=.76&&d<1.2&&S.hit[i]!==pass){
+    S.hit[i]=pass;S.flash[i]=time;
+    if(mine&&!A.landed){A.landed=true;S.big[i]=time;if(S.delivered<S.done)S.delivered++;setMercury(S.delivered,S.total,true);allDone=S.total>0&&S.delivered>=S.total;if(allDone)S.celNext=true}
    }
    var age=time-S.flash[i],lv=level(i);
    draw('light-'+id,0,0,1536,780,(allDone?.8:lv>0?.2+.3*lv:.06)+(age<3?.55*Math.exp(-age*5):0)+.045*sin(4*time+id));
@@ -531,15 +529,19 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
     var p=(time*.42+j/8+id*.17)%1,w=24+75*p;
     draw('smoke',x-w/2+42*p+9*sin(p*8+id),y-12-w/2-132*p,w,w,.12*(1-p));
    }
-   if(dropping&&d>=0&&d<.84){
-    var u=d/.76,h=Y(start)+198,gw=68-22*u;
-    c.save();c.beginPath();c.rect(0,0,1536,y+6);c.clip();
-    c.translate(x-128+128*u,h+(y+29-h)*u*u);c.rotate(sin(u*5)*.38);
-    draw('gift-'+((id-1+S.gi)%6),-gw/2,-gw/2,gw);c.restore();
+   for(var n=0;n<(mine?2:1);n++){
+    var dd=d-n*.17;
+    if(dd>=0&&dd<.84){
+     var u=dd/.76,h=Y(start)+198,gw=68-22*u;
+     c.save();c.beginPath();c.rect(0,0,1536,y+6);c.clip();
+     c.translate(x-128+128*u,h+(y+29-h)*u*u);c.rotate(sin(u*5+n*2)*.38);
+     draw('gift-'+((id-1+pass+n*3)%6),-gw/2,-gw/2,gw);c.restore();
+    }
    }
-   if(age>=0&&age<.85)for(j=0;j<11;j++){
-    var q=age/.85,sw=30*(1-q);
-    draw('spark',x+sin(j*17)*q*86-sw/2,y-145*q*(.5+j%4*.22)+90*q*q-sw/2,sw,sw,1-q);
+   var big=time-S.big[i]<1.1,life=big?1.1:.85,cnt=big?26:11;
+   if(age>=0&&age<life)for(j=0;j<cnt;j++){
+    var q=age/life,sw=(big?38:30)*(1-q),spread=j<11?86:150;
+    draw('spark',x+sin(j*17)*q*spread-sw/2,y-(big?185:145)*q*(.5+j%4*.22)+90*q*q-sw/2,sw,sw,1-q);
     if(j===0)draw('smoke',x-50+24*q,y-58-70*q,100,100,.44*(1-q));
    }
   }
