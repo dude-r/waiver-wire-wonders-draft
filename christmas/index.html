@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 #strip::-webkit-scrollbar{display:none}
 .day{flex:1 0 76px;scroll-snap-align:start;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:9px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .15s,background .2s}
 .day:active{transform:scale(.96)}
-.day small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.day small{font-size:12px;font-weight:700;color:var(--muted)}
 .day b{font:800 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
 .day i{display:block;width:100%;height:4px;border-radius:9px;background:var(--sunk);margin-top:5px;overflow:hidden}
 .day i u{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .4s}
@@ -104,7 +104,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .menus::-webkit-scrollbar{display:none}
 .menu{flex:0 0 min(82%,300px);scroll-snap-align:center;background:var(--pine);color:var(--cream);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
 .menu h3{font-size:22px;font-weight:500;font-style:italic;line-height:1.1}
-.menu .sub{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--candle)}
+.menu .sub{font-size:13px;font-weight:700;color:var(--candle)}
 .menu ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;font-size:14.5px}
 .menu li{padding:7px 0;border-top:1px solid rgba(247,241,227,.14)}
 .flag{align-self:flex-start;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--candle);color:#3a2a06}
@@ -121,7 +121,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
 .who{border:1px dashed var(--muted);background:none;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--muted)}
 .who.set{border:1px solid var(--pine);background:var(--pine);color:var(--cream)}
 .rm{border:0;background:none;font-size:12px;font-weight:700;color:var(--berry);padding:6px 4px}
-.grp{padding:9px 16px 7px;border-top:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+.grp{padding:9px 16px 7px;border-top:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted);background:var(--sunk)}
 .item .tbody{padding-top:5px}
 .add{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);margin:0}
 .add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
@@ -135,7 +135,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
 .flap b{display:block}
 .flap.go b{animation:flap .11s ease-in}
 @keyframes flap{from{transform:rotateX(90deg);opacity:.4}to{transform:none;opacity:1}}
-.unit small{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--candle)}
+.unit small{font-size:11.5px;font-weight:700;color:var(--candle)}
 #boardlabel{margin-top:-8px}
 .herorow{display:flex;gap:12px;align-items:center}
 .herorow .ring,.herorow .ring svg{width:88px;height:88px}
@@ -162,7 +162,7 @@ footer{color:var(--muted);font-size:13px;text-align:center}
 .unit{align-items:stretch;gap:6px}
 .cells{gap:3px}
 .flap{width:auto;flex:1;height:50px;font:700 30px/1 var(--body)}
-.unit small{text-align:center;padding-left:.12em}
+.unit small{text-align:center}
 #boardlabel{margin-top:-6px}
 @media (max-width:350px){.flap{width:auto;height:42px;font-size:24px}}
 .lane{animation:fly 28s linear infinite;transform:translate(-40%,6px)}
@@ -248,9 +248,9 @@ var SECS=[
  {id:'b6',t:'Presents with the Hoerchner family',due:'2026-12-26'}]}];
 var TABS=[['all','All','\u2217',''],['before','Before','Prep','2026-12-22'],['d23','Wed','23','2026-12-23'],['d24','Thu','24','2026-12-24'],['d25','Fri','25','2026-12-25'],['d26','Sat','26','2026-12-26']];
 var MENUS=[
-{h:'Christmas Eve soup supper',sub:'8 people \u00b7 self-serve',items:['Cheese soup and crackers (Papa)','Vegan minestrone','Warm bread or rolls','Veggie tray with hummus','Cheese and sausage board','Buttered noodles for Cece']},
+{h:'Christmas Eve soup supper',sub:'8 people, self-serve',items:['Cheese soup and crackers (Papa)','Vegan minestrone','Warm bread or rolls','Veggie tray with hummus','Cheese and sausage board','Buttered noodles for Cece']},
 {h:'Gin and Tidings',sub:'Per glass',flag:'Recipe not confirmed',items:['2 oz gin','3 oz cranberry juice','Top with club soda','Ice and a lime wedge'],foot:'The amounts are an estimate built from the three ingredients you named. Taste one before the 24th.'},
-{h:'Boxing Day brunch',sub:'16 people \u00b7 late morning',flag:'Proposed menu',items:['Egg bake, assembled the night before','Bacon or sausage','Fruit','Cinnamon rolls or coffee cake','Coffee, juice, optional mimosas','One vegan plate for Lauren']}];
+{h:'Boxing Day brunch',sub:'16 people, late morning',flag:'Proposed menu',items:['Egg bake, assembled the night before','Bacon or sausage','Fruit','Cinnamon rolls or coffee cake','Coffee, juice, optional mimosas','One vegan plate for Lauren']}];
 var SHOP=SECS[1];SHOP.tab='shop';SHOP.list=1;SHOP.h='Shopping list';SHOP.p='Tick items off in the store. Add anything missing at the bottom.';
 SHOP.tasks=[['Drink station','Ice bucket'],['Drink station','Gin'],['Drink station','Cranberry juice'],['Drink station','Club soda'],['Drink station','Limes'],['Drink station','Ice'],
 ['Christmas Eve','Minestrone ingredients','From your recipe. Add the items at the bottom.'],['Christmas Eve','Bread or rolls'],['Christmas Eve','Veggies for the tray'],['Christmas Eve','Hummus'],['Christmas Eve','Cheese for the board'],['Christmas Eve','Sausage for the board'],['Christmas Eve','Noodles for Cece'],['Christmas Eve','Butter'],
