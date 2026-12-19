@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .sechead{width:100%;border:0;background:none;text-align:left;padding:16px;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center}
 .mini{width:44px;height:44px;position:relative}
 .mini svg{width:44px;height:44px;transform:rotate(-90deg)}
-.mini .track{stroke:var(--sunk)}.mini .fill{stroke:var(--accent);transition:stroke-dashoffset .5s}
+.mini .track{stroke:var(--sunk)}.mini .fill{stroke:var(--accent);transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1)}
 .mini b{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .sec.complete .mini b{color:var(--accent);font-size:17px}
 .sechead h2{font-size:21px;line-height:1.15}
@@ -272,6 +272,15 @@ TABS.splice(2,0,['shop','Shop','List','']);TABS.push(['menus','Food','Menus','']
 var SEG=['To do','Doing','Done'];
 var CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
 var held={};
+var ringAnim={};
+function miniRing(id,pct){
+ var a=ringAnim[id],now=Date.now();
+ if(!a||a.to!==pct)a=ringAnim[id]={from:a?a.to:pct,to:pct,t0:now};
+ var age=now-a.t0;if(a.from===a.to||age>=800)return ring(44,18,5,pct);
+ var C=2*Math.PI*18;
+ return ring(44,18,5,a.from).replace('class="fill"','class="fill" data-to="'+(C*(1-pct/100)).toFixed(1)+'" style="transition-delay:-'+age+'ms"');
+}
+function kickRings(){var els=document.querySelectorAll('.mini .fill[data-to]');if(!els.length)return;els[0].getBoundingClientRect();requestAnimationFrame(function(){requestAnimationFrame(function(){els.forEach(function(e){e.style.strokeDashoffset=e.getAttribute('data-to')})})})}
 var BASE='https://jntzdjkofwulehyzsjvz.supabase.co/rest/v1/',KEY='sb_publishable_6XBSr2DdQf_uPJ20CEoacg_va6OO9BI';
 var OFFLINE='Saving is not connected right now. Changes will not be shared until it reconnects.';
 
@@ -402,10 +411,10 @@ function renderMain(){
    if(s.list&&t.g!==grp){grp=t.g;rows+='<div class="grp">'+esc(grp)+'</div>'}
    rows+=taskRow(t,{timed:s.timed,due:s.tab==='before',list:s.list})})}
   var word=s.list?'an item':'a task';
-  h+='<section class="sec'+(complete?' complete':'')+(closed?' closed':'')+(s.timed?' timed':'')+'"><button class="sechead" data-sec="'+s.id+'" aria-expanded="'+open+'"><span class="mini">'+ring(44,18,5,pct)+'<b>'+(complete?'\u2713':c[0]+'/'+c[1])+'</b></span><span><h2>'+esc(s.h)+'</h2><p>'+esc(s.p)+'</p></span><span class="chev" aria-hidden="true">\u25BE</span></button>'+(open?'<div class="rows">'+(rows||'<div class="empty">All done here.</div>')+
+  h+='<section class="sec'+(complete?' complete':'')+(closed?' closed':'')+(s.timed?' timed':'')+'"><button class="sechead" data-sec="'+s.id+'" aria-expanded="'+open+'"><span class="mini">'+miniRing(s.id,pct)+'<b>'+(complete?'\u2713':c[0]+'/'+c[1])+'</b></span><span><h2>'+esc(s.h)+'</h2><p>'+esc(s.p)+'</p></span><span class="chev" aria-hidden="true">\u25BE</span></button>'+(open?'<div class="rows">'+(rows||'<div class="empty">All done here.</div>')+
    '<form class="add" data-add="'+s.id+'"><input id="add-'+s.id+'" maxlength="120" autocomplete="off" placeholder="Add '+word+'" aria-label="Add '+word+' to '+esc(s.h)+'"><button type="submit">Add</button></form></div>':'')+'</section>'});
  h+='<footer>Changes save for everyone with this link.</footer>';
- main.innerHTML=h;
+ main.innerHTML=h;kickRings();
  Object.keys(keep).forEach(function(k){var el=document.getElementById(k);if(el)el.value=keep[k]});
  if(act&&act.indexOf('add-')===0){var f=document.getElementById(act);if(f)f.focus()}
 }
