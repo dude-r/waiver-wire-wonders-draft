@@ -470,14 +470,14 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
  var c=cv.getContext('2d'),images={},sin=Math.sin,ready=false;
  var scene={houses:[{id:1,mouth:[297,490]},{id:2,mouth:[624,488]},{id:3,mouth:[974,493]},{id:4,mouth:[1286,496]}]};
  var sources={};
- ['deer-0','deer-1','deer-2','deer-3','drive','reach','release','gift-0','gift-1','gift-2','gift-3','gift-4','gift-5','pine-0','pine-1','pine-2','village'].forEach(function(k){sources[k]='art/'+k+'.webp'});
- ['light-1','light-2','light-3','light-4','sky','smoke','snow','spark'].forEach(function(k){sources[k]='art/'+k+'.svg'});
+ ['deer-0','deer-1','deer-2','deer-3','drive','reach','release','gift-0','gift-1','gift-2','gift-3','gift-4','gift-5','pine-0','pine-1','pine-2','village','light-1','light-2','light-3','light-4','sky','smoke','snow','spark'].forEach(function(k){sources[k]='art/'+k+'.webp'});
  var S={base:false,done:0,total:0,delivered:0,armed:null,flash:[-9,-9,-9,-9],hit:[-1,-1,-1,-1],cel:0,gi:0};
- var ft=3.7,time=0,sx=0,sy=0;
+ var ft=still?8:3.7,time=0,sx=0,sy=0;
  function draw(k,x,y,w,h,a){
   if(h===undefined)h=w;if(a===undefined)a=1;
+  var im=images[k];if(!im||!im.naturalWidth)return;
   c.globalAlpha=Math.min(1,Math.max(0,a));
-  c.drawImage(images[k],x,y,w,h);
+  c.drawImage(im,x,y,w,h);
   c.globalAlpha=1;
  }
  function Y(u){return 105+sin(u*3)*12}
@@ -558,8 +558,8 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
  var last=0;
  function loop(now){
   var dt=last?Math.min(.05,(now-last)/1000):0;last=now;
-  if(document.visibilityState!=='hidden'&&cv.getBoundingClientRect().bottom>0)render(dt);else time+=dt;
   requestAnimationFrame(loop);
+  if(document.visibilityState!=='hidden'&&cv.getBoundingClientRect().bottom>0){try{render(dt)}catch(e){c.globalAlpha=1;cv.setAttribute('data-error',String(e&&e.message||e))}}else time+=dt;
  }
  var API=window.xmasScene={state:S,
   sync:function(done,total,synced){
@@ -573,11 +573,15 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
   var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1536,y=(e.clientY-r.top)/r.height*780;
   if(x>sx-160&&x<sx+580&&y>sy-40&&y<sy+270){var b=document.getElementById('ho');if(b){b.style.left=Math.max(4,Math.min(70,sx/15.36))+'%';b.style.top=((sy+255)/7.8)+'%'}hoho()}
  });
- Promise.all(Object.keys(sources).map(function(k){var im=images[k]=new Image();im.src=sources[k];return im.decode?im.decode():new Promise(function(r){im.onload=r})})).then(function(){
-  ready=true;size();window.addEventListener('resize',function(){size();if(still)render(0)});
+ var left=Object.keys(sources).length,started=false;
+ function start(){
+  if(started)return;started=true;ready=true;size();window.addEventListener('resize',function(){size();if(still)render(0)});
   if(still)render(0);else requestAnimationFrame(loop);
   cv.setAttribute('data-ready','yes');
- }).catch(function(){});
+ }
+ function one(){if(--left<=0)start()}
+ Object.keys(sources).forEach(function(k){var im=images[k]=new Image();im.onload=one;im.onerror=one;im.src=sources[k]});
+ setTimeout(start,8000);
 })();
 
 
