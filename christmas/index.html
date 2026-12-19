@@ -32,14 +32,13 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 @keyframes fl2{0%,100%{opacity:.8}12%{opacity:.98}31%{opacity:.86}38%{opacity:.7}57%{opacity:.94}74%{opacity:.84}90%{opacity:1}}
 .puff{fill:#c9d6d0;opacity:0;transform-box:fill-box;transform-origin:center;animation:smoke var(--t) linear var(--dl) infinite}
 @keyframes smoke{0%{transform:translate(0,0) scale(.45);opacity:0}12%{opacity:.4}55%{opacity:.22}100%{transform:translate(var(--dx),-62px) scale(2.3);opacity:0}}
-.lane{position:absolute;left:9%;top:5%;width:80%;animation:flyin 4.6s cubic-bezier(.2,.6,.3,1) both,cycle 10.6s linear 4.6s infinite;will-change:transform,opacity;pointer-events:none}
-@keyframes flyin{from{transform:translate(-135%,6%)}to{transform:translate(0,0)}}
-/* loop: hold 5s, boosters light, blast off, then a slow fade back in */
-@keyframes cycle{0%,47.2%{transform:translate(0,0);opacity:1;animation-timing-function:ease-in-out}52.8%{transform:translate(-4%,1%);opacity:1;animation-timing-function:cubic-bezier(.7,0,1,.55)}62.3%{transform:translate(160%,-22%);opacity:1}62.4%{transform:translate(160%,-22%);opacity:0}71.6%,71.7%{transform:translate(0,0);opacity:0;animation-timing-function:ease-in-out}100%{transform:translate(0,0);opacity:1}}
-.boost{position:absolute;left:-13.5%;top:55%;width:27%;height:auto;overflow:visible;opacity:0;transform-origin:100% 50%;animation:boostOn 10.6s linear 4.6s infinite;pointer-events:none}
-@keyframes boostOn{0%,45.6%{opacity:0;transform:scale(.4)}47.2%{opacity:1;transform:scale(1.08)}48.4%,62.3%{opacity:1;transform:scale(1)}62.4%,100%{opacity:0;transform:scale(1)}}
-.jet{transform-box:fill-box;transform-origin:100% 50%;animation:jet 10.6s linear 4.6s infinite}
-@keyframes jet{0%,47.2%{transform:scaleX(.15)}52.8%{transform:scaleX(.8)}54%,100%{transform:scaleX(1.5)}}
+.lane{position:absolute;left:9%;top:5%;width:80%;transform:translate(-135%,6%);animation:cycle 11.6s linear infinite;will-change:transform;pointer-events:none}
+/* loop: glide in from the left, hold 5s, boosters light, blast off */
+@keyframes cycle{0%{transform:translate(-135%,6%);opacity:1;animation-timing-function:cubic-bezier(.2,.6,.3,1)}34.5%,77.6%{transform:translate(0,0);opacity:1;animation-timing-function:ease-in-out}82.8%{transform:translate(-4%,1%);opacity:1;animation-timing-function:cubic-bezier(.7,0,1,.55)}91.4%{transform:translate(160%,-22%);opacity:1}91.5%,100%{transform:translate(160%,-22%);opacity:0}}
+.boost{position:absolute;left:-13.5%;top:55%;width:27%;height:auto;overflow:visible;opacity:0;transform-origin:100% 50%;animation:boostOn 11.6s linear infinite;pointer-events:none}
+@keyframes boostOn{0%,76.2%{opacity:0;transform:scale(.4)}77.6%{opacity:1;transform:scale(1.08)}78.7%,91.4%{opacity:1;transform:scale(1)}91.5%,100%{opacity:0;transform:scale(1)}}
+.jet{transform-box:fill-box;transform-origin:100% 50%;animation:jet 11.6s linear infinite}
+@keyframes jet{0%,77.6%{transform:scaleX(.15)}82.8%{transform:scaleX(.8)}84%,100%{transform:scaleX(1.5)}}
 .flame{transform-box:fill-box;transform-origin:100% 50%;animation:flick .11s ease-in-out infinite alternate}
 .flame.f2{animation-duration:.08s}
 @keyframes flick{from{transform:scale(.86,.9)}to{transform:scale(1.06,1.08)}}
