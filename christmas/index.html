@@ -174,6 +174,36 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .menu li{padding:5px 0}
 .menu .foot{font-size:13.5px;color:var(--sage)}
 footer{padding:22px 0 0;border-top:1px solid var(--line);color:var(--sage);font-size:13px;text-align:center}
+
+/* Christmas cheer additions */
+[hidden]{display:none!important}
+.big.word{font:700 clamp(30px,9.4vw,46px)/1.15 var(--serif);white-space:nowrap;padding:14px 0 10px;animation:mc 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mc{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.bells{position:absolute;top:6px;right:8px;z-index:3;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.bells span{width:32px;height:32px;border-radius:50%;border:1.5px solid rgba(198,161,91,.85);background:rgba(13,33,27,.6);display:grid;place-items:center;transition:background .25s}
+.bells svg{width:18px;height:18px;fill:none;stroke:var(--brass);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 12%}
+.bells svg circle{fill:var(--brass);stroke:none}
+.bells .wv{opacity:0;transition:opacity .25s}
+.bells[aria-pressed="true"] span{background:var(--brass)}
+.bells[aria-pressed="true"] svg{stroke:var(--bg);animation:ding 2.6s ease-in-out infinite}
+.bells[aria-pressed="true"] svg circle{fill:var(--bg)}
+.bells[aria-pressed="true"] .wv{opacity:1}
+@keyframes ding{0%,68%,100%{transform:rotate(0)}74%{transform:rotate(15deg)}82%{transform:rotate(-12deg)}90%{transform:rotate(6deg)}}
+.cheers{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
+.helpers{font-size:14px;color:var(--sage)}
+.helpers b{font-weight:600;color:var(--ivory)}
+.sharebtn{border:0;background:none;padding:10px 4px;min-height:44px;font-size:15px;font-weight:600;color:var(--brass);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.nowtag{font-size:13px;font-weight:700;color:var(--brass)}
+.task.now .ttitle{font-weight:600}
+.task.now .dot{box-shadow:0 0 0 4px rgba(198,161,91,.16)}
+.mini.wr{position:relative}
+.mini .wreath{display:block;width:40px;height:40px}
+.mini.wr.fresh>svg:first-child{position:absolute;left:2px;top:2px;animation:ringOut .35s ease-in both;animation-delay:calc(.8s + var(--d,0ms))}
+.mini.wr.fresh .wreath{animation:wreathIn .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(.8s + var(--d,0ms))}
+@keyframes ringOut{from{opacity:1;transform:rotate(-90deg)}to{opacity:0;transform:rotate(-90deg) scale(.5)}}
+@keyframes wreathIn{from{opacity:0;transform:scale(.3) rotate(-40deg)}to{opacity:1;transform:none}}
+.mini .spk{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;background:#e9c97a;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0;animation:spk .9s ease-out both;animation-delay:calc(1.05s + var(--d,0ms))}
+@keyframes spk{0%{opacity:1;transform:rotate(var(--a)) translateY(-8px) scale(.6)}100%{opacity:0;transform:rotate(var(--a)) translateY(-30px) scale(1.3)}}
 </style></head><body><div id="root"></div><script id="app">
 (function(){
 var SECS=[
@@ -251,7 +281,7 @@ var OFFLINE='Saving is not connected right now. Changes will not be shared until
 
 var S={},W={},ITEMS={},ORDER=[],pending={},adding=false;
 var tab='all',hideDone=false,msg='',openSec={},openId=null,popId='',me='';
-try{tab=sessionStorage.getItem('xmas-tab')||'all';hideDone=sessionStorage.getItem('xmas-hide')==='1';openSec=JSON.parse(sessionStorage.getItem('xmas-open')||'{}')||{}}catch(e){}
+try{tab=sessionStorage.getItem('xmas-tab')||dayTab();hideDone=sessionStorage.getItem('xmas-hide')==='1';openSec=JSON.parse(sessionStorage.getItem('xmas-open')||'{}')||{}}catch(e){}
 try{openId=sessionStorage.getItem('xmas-openid')}catch(e){}
 try{me=(localStorage.getItem('xmas-name')||'').slice(0,24)}catch(e){}
 if(!TABS.some(function(t){return t[0]===tab}))tab='all';
@@ -283,8 +313,8 @@ function taskRow(t,opts){
  var ctl='<span class="seg" role="group" aria-label="Status">';
  for(var i=0;i<3;i++)ctl+='<button data-set="'+id+'|'+i+'" aria-pressed="'+(v===i)+'">'+SEG[i]+'</button>';
  ctl+='</span><button class="who'+(w?' set':'')+'" data-claim="'+id+'" aria-label="'+(w?esc(w)+' has this. Tap to change.':'Claim this task')+'">'+(!w?'Claim':w===me?'Unclaim':'Take over')+'</button>';
- return '<div class="task s'+v+(late?' late':'')+(popId===t.id?' pop':'')+'">'+check+
-  '<div class="tbody"><span class="ttitle">'+esc(t.t)+'</span>'+(t.n?'<span class="tnote">'+esc(t.n)+'</span>':'')+metaLine([w&&esc(w),opts.due&&v!==2&&('by '+dueText(t.due)),t.time&&!opts.timed&&esc(t.time)],late)+'<span class="ctl">'+ctl+rm+'</span></div>'+(opts.timed?'<span class="time">'+esc(t.time||'')+'</span>':'')+'</div>';
+ return '<div class="task s'+v+(late?' late':'')+(opts.now?' now':'')+(popId===t.id?' pop':'')+'">'+check+
+  '<div class="tbody">'+(opts.now?'<span class="nowtag">Up now</span>':'')+'<span class="ttitle">'+esc(t.t)+'</span>'+(t.n?'<span class="tnote">'+esc(t.n)+'</span>':'')+metaLine([w&&esc(w),opts.due&&v!==2&&('by '+dueText(t.due)),t.time&&!opts.timed&&esc(t.time)],late)+'<span class="ctl">'+ctl+rm+'</span></div>'+(opts.timed?'<span class="time">'+esc(t.time||'')+'</span>':'')+'</div>';
 }
 
 var mercLv=-1;
@@ -294,11 +324,73 @@ function setMercury(level,total,glint){
  if(glint&&!still)['glint','glint2'].forEach(function(k){var g=document.getElementById(k);if(g){g.classList.remove('go');void g.offsetWidth;g.classList.add('go')}});
 }
 function sceneVisible(){var c=document.getElementById('sky');return !!c&&c.getBoundingClientRect().bottom>90}
+var WREATH='<svg class="wreath" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="32.3" cy="20.0" rx="5.4" ry="3.1" transform="rotate(90 32.3 20.0)" fill="#2f7350"/><ellipse cx="31.1" cy="25.3" rx="5.4" ry="3.1" transform="rotate(116 31.1 25.3)" fill="#3f8a5c"/><ellipse cx="27.7" cy="29.6" rx="5.4" ry="3.1" transform="rotate(141 27.7 29.6)" fill="#235a40"/><ellipse cx="22.7" cy="32.0" rx="5.4" ry="3.1" transform="rotate(167 22.7 32.0)" fill="#2f7350"/><ellipse cx="17.3" cy="32.0" rx="5.4" ry="3.1" transform="rotate(193 17.3 32.0)" fill="#3f8a5c"/><ellipse cx="12.3" cy="29.6" rx="5.4" ry="3.1" transform="rotate(219 12.3 29.6)" fill="#235a40"/><ellipse cx="8.9" cy="25.3" rx="5.4" ry="3.1" transform="rotate(244 8.9 25.3)" fill="#2f7350"/><ellipse cx="7.7" cy="20.0" rx="5.4" ry="3.1" transform="rotate(270 7.7 20.0)" fill="#3f8a5c"/><ellipse cx="8.9" cy="14.7" rx="5.4" ry="3.1" transform="rotate(296 8.9 14.7)" fill="#235a40"/><ellipse cx="12.3" cy="10.4" rx="5.4" ry="3.1" transform="rotate(321 12.3 10.4)" fill="#2f7350"/><ellipse cx="17.3" cy="8.0" rx="5.4" ry="3.1" transform="rotate(347 17.3 8.0)" fill="#3f8a5c"/><ellipse cx="22.7" cy="8.0" rx="5.4" ry="3.1" transform="rotate(373 22.7 8.0)" fill="#235a40"/><ellipse cx="27.7" cy="10.4" rx="5.4" ry="3.1" transform="rotate(399 27.7 10.4)" fill="#2f7350"/><ellipse cx="31.1" cy="14.7" rx="5.4" ry="3.1" transform="rotate(424 31.1 14.7)" fill="#3f8a5c"/><ellipse cx="30.5" cy="22.4" rx="3.6" ry="1.9" transform="rotate(103 30.5 22.4)" fill="#4f9a6a" opacity=".75"/><ellipse cx="28.4" cy="26.7" rx="3.6" ry="1.9" transform="rotate(129 28.4 26.7)" fill="#4f9a6a" opacity=".75"/><ellipse cx="24.7" cy="29.7" rx="3.6" ry="1.9" transform="rotate(154 24.7 29.7)" fill="#4f9a6a" opacity=".75"/><ellipse cx="20.0" cy="30.8" rx="3.6" ry="1.9" transform="rotate(180 20.0 30.8)" fill="#4f9a6a" opacity=".75"/><ellipse cx="15.3" cy="29.7" rx="3.6" ry="1.9" transform="rotate(206 15.3 29.7)" fill="#4f9a6a" opacity=".75"/><ellipse cx="11.6" cy="26.7" rx="3.6" ry="1.9" transform="rotate(231 11.6 26.7)" fill="#4f9a6a" opacity=".75"/><ellipse cx="9.5" cy="22.4" rx="3.6" ry="1.9" transform="rotate(257 9.5 22.4)" fill="#4f9a6a" opacity=".75"/><ellipse cx="9.5" cy="17.6" rx="3.6" ry="1.9" transform="rotate(283 9.5 17.6)" fill="#4f9a6a" opacity=".75"/><ellipse cx="11.6" cy="13.3" rx="3.6" ry="1.9" transform="rotate(309 11.6 13.3)" fill="#4f9a6a" opacity=".75"/><ellipse cx="15.3" cy="10.3" rx="3.6" ry="1.9" transform="rotate(334 15.3 10.3)" fill="#4f9a6a" opacity=".75"/><ellipse cx="20.0" cy="9.2" rx="3.6" ry="1.9" transform="rotate(360 20.0 9.2)" fill="#4f9a6a" opacity=".75"/><ellipse cx="24.7" cy="10.3" rx="3.6" ry="1.9" transform="rotate(386 24.7 10.3)" fill="#4f9a6a" opacity=".75"/><ellipse cx="28.4" cy="13.3" rx="3.6" ry="1.9" transform="rotate(411 28.4 13.3)" fill="#4f9a6a" opacity=".75"/><ellipse cx="30.5" cy="17.6" rx="3.6" ry="1.9" transform="rotate(437 30.5 17.6)" fill="#4f9a6a" opacity=".75"/><circle cx="8.3" cy="15.8" r="1.75" fill="#c2453b"/><circle cx="7.8" cy="15.2" r=".6" fill="#f2b2a8"/><circle cx="14.8" cy="8.8" r="1.75" fill="#c2453b"/><circle cx="14.3" cy="8.2" r=".6" fill="#f2b2a8"/><circle cx="26.2" cy="9.3" r="1.75" fill="#c2453b"/><circle cx="25.7" cy="8.7" r=".6" fill="#f2b2a8"/><circle cx="31.7" cy="15.8" r="1.75" fill="#c2453b"/><circle cx="31.2" cy="15.2" r=".6" fill="#f2b2a8"/><circle cx="31.2" cy="25.2" r="1.75" fill="#c2453b"/><circle cx="30.7" cy="24.6" r=".6" fill="#f2b2a8"/><path d="M20 32.2C14.6 27.6 11.6 33.6 14.8 35.2 16.4 36 18.6 34.4 20 32.2Z" fill="#b8392f"/><path d="M20 32.2C25.4 27.6 28.4 33.6 25.2 35.2 23.6 36 21.4 34.4 20 32.2Z" fill="#b8392f"/><path d="M19.2 33.2 16.8 38.6 18.8 37.8 19.9 39.2Z M20.8 33.2 23.2 38.6 21.2 37.8 20.1 39.2Z" fill="#963D35"/><circle cx="20" cy="32.6" r="2.1" fill="#963D35"/><ellipse cx="15.6" cy="32.4" rx="1.3" ry=".7" fill="#f0a49a" opacity=".55"/></svg>',SPK='<i class="spk" style="--a:0deg"></i><i class="spk" style="--a:60deg"></i><i class="spk" style="--a:120deg"></i><i class="spk" style="--a:180deg"></i><i class="spk" style="--a:240deg"></i><i class="spk" style="--a:300deg"></i>';
+function secBadge(id,pct,complete,c){
+ var ring=miniRing(id,pct),a=ringAnim[id],age=a?Date.now()-a.t0:1e9,fresh=complete&&a&&a.from<100&&age<1700&&!still;
+ if(!complete)return '<span class="mini">'+ring+'<b>'+c[0]+'/'+c[1]+'</b></span>';
+ return '<span class="mini wr'+(fresh?' fresh" style="--d:-'+age+'ms':'')+'" role="img" aria-label="All done">'+(fresh?ring:'')+WREATH+(fresh?SPK:'')+'</span>';
+}
+function dayTab(){var d=today(),hit=TABS.filter(function(x){return /^d2[4-6]$/.test(x[0])&&x[3]===d})[0];return hit?hit[0]:'all'}
+function eveMoment(now){
+ var X=window.xmasScene;if(!X)return;X.holiday(now);if(!now)return;
+ var k='xmas-eve-'+today();try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+ X.celebrate();
+}
+var cardFile=null,cardKey='';
+function cardThermo(x,X0,Y0,w,h){
+ function rr(x0,y0,ww,hh,r){x.beginPath();x.moveTo(x0+r,y0);x.arcTo(x0+ww,y0,x0+ww,y0+hh,r);x.arcTo(x0+ww,y0+hh,x0,y0+hh,r);x.arcTo(x0,y0+hh,x0,y0,r);x.arcTo(x0,y0,x0+ww,y0,r);x.closePath()}
+ var g=x.createLinearGradient(0,Y0,0,Y0+h);g.addColorStop(0,'#f5e09f');g.addColorStop(.45,'#c6a15b');g.addColorStop(1,'#7f6329');
+ x.fillStyle=g;rr(X0+h*.4,Y0,w-h*.4,h,h/2);x.fill();
+ var gl=x.createLinearGradient(0,Y0,0,Y0+h);gl.addColorStop(0,'#fdf9ee');gl.addColorStop(.5,'#ece3cf');gl.addColorStop(1,'#cdc2aa');
+ x.fillStyle=gl;rr(X0+h*.4+6,Y0+6,w-h*.4-12,h-12,(h-12)/2);x.fill();
+ var m=x.createLinearGradient(0,Y0,0,Y0+h);m.addColorStop(0,'#d0655a');m.addColorStop(.55,'#963D35');m.addColorStop(1,'#6c2823');
+ x.fillStyle=m;rr(X0+h*.5,Y0+h*.36,w-h*.5-16,h*.28,h*.14);x.fill();
+ x.fillStyle=g;x.beginPath();x.arc(X0+h*.55,Y0+h/2,h*.75,0,7);x.fill();
+ var b=x.createRadialGradient(X0+h*.38,Y0+h*.3,2,X0+h*.55,Y0+h/2,h*.65);b.addColorStop(0,'#f6b3a9');b.addColorStop(.25,'#cf5f54');b.addColorStop(.6,'#963D35');b.addColorStop(1,'#5c1f1b');
+ x.fillStyle=b;x.beginPath();x.arc(X0+h*.55,Y0+h/2,h*.62,0,7);x.fill();
+}
+function sceneFrame(){return new Promise(function(r){var c=document.getElementById('sky');(function w(n){if((c&&c.getAttribute('data-ready')==='yes')||n>60)setTimeout(r,250);else setTimeout(function(){w(n+1)},150)})(0)})}
+function makeCard(){
+ var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+ var f=document.fonts?Promise.all(['700 92px "Libre Baskerville"','700 40px "Libre Baskerville"','600 32px "Hanken Grotesk"','500 40px "Hanken Grotesk"','400 34px "Hanken Grotesk"'].map(function(q){return document.fonts.load(q)})).catch(function(){}):Promise.resolve();
+ return f.then(sceneFrame).then(function(){
+  var sh=Math.round(W*780/1536),t=tally(allTasks()),hp=document.getElementById('helpers');
+  x.fillStyle='#0D211B';x.fillRect(0,0,W,H);
+  if(window.xmasScene&&xmasScene.paint)xmasScene.paint();
+  try{x.drawImage(document.getElementById('sky'),0,0,W,sh)}catch(e){}
+  var g=x.createLinearGradient(0,sh-150,0,sh);g.addColorStop(0,'rgba(13,33,27,0)');g.addColorStop(1,'#0D211B');x.fillStyle=g;x.fillRect(0,sh-150,W,152);
+  x.textAlign='center';
+  x.fillStyle='#F5EDDA';x.font='700 92px "Libre Baskerville",Georgia,serif';x.fillText('Christmas Ready!',W/2,sh+110);
+  x.fillStyle='#C6A15B';x.font='600 32px "Hanken Grotesk",Arial,sans-serif';if('letterSpacing' in x)x.letterSpacing='8px';x.fillText('DEC 24\u201326, 2026',W/2,sh+178);if('letterSpacing' in x)x.letterSpacing='0px';
+  cardThermo(x,150,sh+240,W-300,46);
+  x.fillStyle='#F5EDDA';x.font='500 42px "Hanken Grotesk",Arial,sans-serif';x.fillText('All '+t[1]+' tasks done',W/2,sh+390);
+  if(hp&&!hp.hidden&&hp.textContent){x.fillStyle='#91A598';x.font='400 34px "Hanken Grotesk",Arial,sans-serif';x.fillText(hp.textContent,W/2,sh+452)}
+  x.fillStyle='#C6A15B';x.font='700 40px "Libre Baskerville",Georgia,serif';x.fillText('The Christmas plan',W/2,H-78);
+  return new Promise(function(r){c.toBlob(function(bl){r(bl?new File([bl],'Christmas-Ready.png',{type:'image/png'}):null)},'image/png')});
+ });
+}
+function prepCard(){
+ var hp=document.getElementById('helpers'),key=tally(allTasks()).join('/')+'|'+(hp?hp.textContent:'');
+ if(cardFile&&cardKey===key)return Promise.resolve(cardFile);
+ cardKey=key;return makeCard().then(function(f){if(cardKey===key)cardFile=f;return f});
+}
+function shareCard(){
+ function go(f){
+  if(!f)return;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Christmas Ready!'}).catch(function(){});return}
+  var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
+ }
+ if(cardFile)go(cardFile);else prepCard().then(go);
+}
 function renderHero(){
  var all=tally(allTasks()),d=all[0],n=all[1],pct=n?Math.round(d/n*100):0,rdy=n>0&&d>=n,el=document.getElementById('progtext'),mp=document.getElementById('minipct');
  el.className='thsum'+(rdy?' ready':'');
  el.innerHTML=rdy?'Christmas Ready!':'<b>'+d+'</b>done<i>\u00b7</i><b>'+(n-d)+'</b>left<i>\u00b7</i><b>'+pct+'%</b>';
  if(mp)mp.textContent=rdy?'Ready!':d+' of '+n;
+ var hc={};allTasks().forEach(function(t){if(st(t.id)===2){var w=whoOf(t);if(w)hc[w]=(hc[w]||0)+1}});
+ var top=Object.keys(hc).sort(function(a,b){return hc[b]-hc[a]||(a<b?-1:1)}).slice(0,3),hp=document.getElementById('helpers');
+ if(hp){hp.innerHTML=top.length?'Top helpers: '+top.map(function(k){return '<b>'+esc(k)+'</b> '+hc[k]}).join(', '):'';hp.hidden=!top.length}
+ var sb=document.getElementById('share');if(sb){sb.hidden=!rdy;if(rdy)setTimeout(function(){prepCard()},400);else{cardFile=null;cardKey=''}}
  document.getElementById('prog').setAttribute('aria-label',d+' of '+n+' tasks done, '+pct+' percent');
  var X=window.xmasScene;
  if(X)X.sync(d,n,synced);
@@ -315,7 +407,7 @@ function boardChars(){var ms=TARGET-new Date();if(ms<=0)return null;var s=Math.f
 function tick(){
  var t=boardChars(),mc=document.getElementById('minicount');
  if(mc)mc.textContent=t?(+t.slice(0,2))+'d '+t.slice(2,4)+':'+t.slice(4,6)+':'+t.slice(6,8):'';
- if(!t){if(cells.length||!booted){cells=[];booted=true;var now=daysTo('2026-12-26')>=0;document.getElementById('board').innerHTML='<div class="big word">'+(now?'Now':'Done')+'</div>';document.getElementById('boardlabel').textContent=now?'The holiday weekend is here':'That was Christmas 2026'}return}
+ if(!t){if(cells.length||!booted){cells=[];booted=true;var now=daysTo('2026-12-26')>=0;document.getElementById('board').innerHTML='<div class="big word">'+(now?'Merry Christmas':'Done')+'</div>';document.getElementById('boardlabel').textContent=now?'The holiday weekend is here':'That was Christmas 2026';eveMoment(now)}return}
  if(!booted)return;
  for(var i=0;i<cells.length;i++)if(t[i]!==cur[i]){cur[i]=t[i];setCell(i,t[i],true)}
 }
@@ -362,11 +454,12 @@ function renderMain(){
   if(tab!=='all'&&s.tab!==tab)return;
   var list=secTasks(s),c=tally(list),pct=c[1]?c[0]/c[1]*100:0,complete=c[0]===c[1],rows='',grp='';
   var open=tab==='all'?(openId===null?s.id===first:s.id===openId):((s.id in openSec)?openSec[s.id]:true),closed=!open;
+  var nowId='';if(/^d2[4-6]$/.test(s.tab)&&TABS.some(function(x){return x[0]===s.tab&&x[3]===today()}))list.some(function(t){if(st(t.id)!==2){nowId=t.id;return true}return false});
   if(open){list.forEach(function(t){if(hideDone&&st(t.id)===2)return;
    if(s.list&&t.g!==grp){grp=t.g;rows+='<div class="grp">'+esc(grp)+'</div>'}
-   rows+=taskRow(t,{timed:s.timed,due:s.tab==='before',list:s.list})})}
+   rows+=taskRow(t,{timed:s.timed,due:s.tab==='before',list:s.list,now:t.id===nowId})})}
   var word=s.list?'an item':'a task';
-  h+='<section class="sec'+(complete?' complete':'')+(closed?' closed':'')+(s.timed?' timed':'')+'"><button class="sechead" data-sec="'+s.id+'" aria-expanded="'+open+'"><span class="mini">'+miniRing(s.id,pct)+'<b>'+(complete?'\u2713':c[0]+'/'+c[1])+'</b></span><span><h2>'+esc(s.h)+'</h2><p>'+esc(s.p)+'</p></span><span class="chev" aria-hidden="true">\u25BE</span></button>'+(open?'<div class="rows">'+(rows||'<div class="empty">All done here.</div>')+
+  h+='<section class="sec'+(complete?' complete':'')+(closed?' closed':'')+(s.timed?' timed':'')+'"><button class="sechead" data-sec="'+s.id+'" aria-expanded="'+open+'">'+secBadge(s.id,pct,complete,c)+'<span><h2>'+esc(s.h)+'</h2><p>'+esc(s.p)+'</p></span><span class="chev" aria-hidden="true">\u25BE</span></button>'+(open?'<div class="rows">'+(rows||'<div class="empty">All done here.</div>')+
    '<form class="add" data-add="'+s.id+'"><input id="add-'+s.id+'" maxlength="120" autocomplete="off" placeholder="Add '+word+'" aria-label="Add '+word+' to '+esc(s.h)+'"><button type="submit">Add</button></form></div>':'')+'</section>'});
  h+='<footer>Changes save for everyone with this link.</footer>';
  main.innerHTML=h;kickRings();
@@ -449,7 +542,7 @@ document.addEventListener('submit',function(e){
  var input=f.querySelector('input'),title=input.value.trim().slice(0,120);if(title)addItem(f.getAttribute('data-add'),title,input);
 });
 
-document.getElementById('root').innerHTML='<div id="mini" aria-hidden="true"><div><div class="mtop"><span>The Christmas plan</span><b id="minicount"></b></div><div class="mrow"><div class="thermo sm"><div class="th"><span class="tube"><b class="ticks"></b><u id="progfill2"></u><s class="shine"></s><em class="glint" id="glint2"></em></span><span class="bulb"></span></div></div><span id="minipct"></span></div></div></div><header id="heroWrap"><div class="scene"><canvas id="sky" width="1536" height="780" role="img" aria-label="Santa and his reindeer flying over a snowy village. He delivers a present for each finished task."></canvas><span class="ho" id="ho" aria-hidden="true">Excuse me!</span></div><div id="hero"><canvas id="snow" aria-hidden="true"></canvas><h1>The Christmas plan</h1><div class="eyebrow">Dec 24\u201326, 2026</div><div id="board" class="board" role="img" aria-label="Countdown to the Christmas Eve service"></div><div class="biglabel" id="boardlabel">until the Christmas Eve service</div><div class="guests"><span aria-label="8 guests on Christmas Eve">Christmas Eve<b>8 guests</b></span><i aria-hidden="true"></i><span aria-label="16 guests at brunch on Saturday the 26th">Brunch<b>16 guests</b></span></div><div class="thermo" id="prog" role="img"><div class="th"><span class="tube"><b class="ticks"></b><u id="progfill"></u><s class="shine"></s><em class="glint" id="glint"></em></span><span class="bulb"></span></div><div class="thsum" id="progtext"></div></div></div></header><div id="bar"><nav id="strip" aria-label="Days"><span id="tabs"></span><i class="ink" id="ink"></i></nav></div><div id="main"></div>';
+document.getElementById('root').innerHTML='<div id="mini" aria-hidden="true"><div><div class="mtop"><span>The Christmas plan</span><b id="minicount"></b></div><div class="mrow"><div class="thermo sm"><div class="th"><span class="tube"><b class="ticks"></b><u id="progfill2"></u><s class="shine"></s><em class="glint" id="glint2"></em></span><span class="bulb"></span></div></div><span id="minipct"></span></div></div></div><header id="heroWrap"><div class="scene"><canvas id="sky" width="1536" height="780" role="img" aria-label="Santa and his reindeer flying over a snowy village. He delivers a present for each finished task."></canvas><span class="ho" id="ho" aria-hidden="true">Excuse me!</span><button class="bells" id="bells" type="button" aria-pressed="false" aria-label="Sleigh bells and fireplace sound"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4v1.4M12 3.8c-2.9 0-4.9 2.2-4.9 5.1v3.3L5.4 15.4h13.2L16.9 12.2V8.9c0-2.9-2-5.1-4.9-5.1Z"/><circle cx="12" cy="18.2" r="1.8"/><path class="wv" d="M19.6 6.2c1 1.2 1.6 2.7 1.6 4.3M4.4 6.2C3.4 7.4 2.8 8.9 2.8 10.5"/></svg></span></button></div><div id="hero"><canvas id="snow" aria-hidden="true"></canvas><h1>The Christmas plan</h1><div class="eyebrow">Dec 24\u201326, 2026</div><div id="board" class="board" role="img" aria-label="Countdown to the Christmas Eve service"></div><div class="biglabel" id="boardlabel">until the Christmas Eve service</div><div class="guests"><span aria-label="8 guests on Christmas Eve">Christmas Eve<b>8 guests</b></span><i aria-hidden="true"></i><span aria-label="16 guests at brunch on Saturday the 26th">Brunch<b>16 guests</b></span></div><div class="thermo" id="prog" role="img"><div class="th"><span class="tube"><b class="ticks"></b><u id="progfill"></u><s class="shine"></s><em class="glint" id="glint"></em></span><span class="bulb"></span></div><div class="thsum" id="progtext"></div></div><div class="cheers"><div class="helpers" id="helpers" hidden></div><button class="sharebtn" id="share" type="button" hidden>Share the Christmas Ready card</button></div></div></header><div id="bar"><nav id="strip" aria-label="Days"><span id="tabs"></span><i class="ink" id="ink"></i></nav></div><div id="main"></div>';
 buildBoard();render();boot();
 setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
 
@@ -489,6 +582,31 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
  if(!still)requestAnimationFrame(tick);
 })();
 
+(function bells(){
+ var btn=document.getElementById('bells'),sh=document.getElementById('share');
+ if(sh)sh.addEventListener('click',shareCard);
+ if(!btn)return;
+ var on=false,mg=null,bed=null,wn=null,iv=[],armed=false;
+ try{on=localStorage.getItem('xmas-bells')==='1'}catch(e){}
+ function ac(){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!cheerCtx)cheerCtx=new AC();if(cheerCtx.state==='suspended')cheerCtx.resume();return cheerCtx}
+ function noise(c){if(wn)return wn;var b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;wn=b;return b}
+ function burst(c,t,dur,f,q,peak){var s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();s.buffer=noise(c);bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(bp);bp.connect(g);g.connect(mg);s.start(t,Math.random()*.9);s.stop(t+dur+.02)}
+ function bell(c,t,f,peak){[1,1.51,2.37].forEach(function(k,i){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*k;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak/(i+1),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.16+.05*(2-i));o.connect(g);g.connect(mg);o.start(t);o.stop(t+.25)})}
+ function jingle(c,strong){var t=c.currentTime+.02;for(var k=0;k<(strong?6:4);k++){var tt=t+k*.022+Math.random()*.018;bell(c,tt,2500+Math.random()*1300,strong?.05:.03);burst(c,tt,.035,6800+Math.random()*1500,3,strong?.05:.03)}}
+ function start(){
+  var c=ac();if(!c||mg)return;
+  mg=c.createGain();mg.gain.setValueAtTime(.0001,c.currentTime);mg.gain.exponentialRampToValueAtTime(.9,c.currentTime+.6);mg.connect(c.destination);
+  bed=c.createBufferSource();bed.buffer=noise(c);bed.loop=true;var lp=c.createBiquadFilter(),bg=c.createGain();lp.type='lowpass';lp.frequency.value=420;bg.gain.value=.05;bed.connect(lp);lp.connect(bg);bg.connect(mg);bed.start();
+  var beat=0;
+  iv.push(setInterval(function(){if(document.visibilityState==='hidden'||!mg)return;if(Math.random()<.32)burst(c,c.currentTime+.01,.012+Math.random()*.03,1300+Math.random()*2600,1.2,.05+Math.random()*.11)},90));
+  iv.push(setInterval(function(){if(document.visibilityState==='hidden'||!mg)return;var X=window.xmasScene;if(X&&X.santaOn&&X.santaOn()){jingle(c,beat%2===0);beat++}},430));
+ }
+ function stop(){iv.forEach(clearInterval);iv=[];if(mg&&cheerCtx){var m=mg,b=bed;m.gain.setTargetAtTime(.0001,cheerCtx.currentTime,.12);setTimeout(function(){try{b.stop()}catch(e){}m.disconnect()},700)}mg=null;bed=null}
+ function show(){btn.setAttribute('aria-pressed',on?'true':'false')}
+ function arm(){if(armed)return;armed=true;var f=function(){document.removeEventListener('pointerdown',f,true);if(on)start()};document.addEventListener('pointerdown',f,true)}
+ btn.addEventListener('click',function(e){e.stopPropagation();on=!on;try{localStorage.setItem('xmas-bells',on?'1':'0')}catch(x){}show();if(on)start();else stop()});
+ show();if(on)arm();
+})();
 (function header(){
  var mini=document.getElementById('mini'),bar=document.getElementById('bar'),tk=false;
  function on(){tk=false;mini.classList.toggle('on',bar.getBoundingClientRect().top<=mini.offsetHeight+1)}
@@ -507,7 +625,7 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
  var scene={houses:[{id:1,mouth:[297,490]},{id:2,mouth:[624,488]},{id:3,mouth:[974,493]},{id:4,mouth:[1286,496]}]};
  var sources={};
  ['deer-0','deer-1','deer-2','deer-3','drive','reach','release','gift-0','gift-1','gift-2','gift-3','gift-4','gift-5','pine-0','pine-1','pine-2','village','light-1','light-2','light-3','light-4','sky','smoke','snow','spark'].forEach(function(k){sources[k]='art/'+k+'.webp'});
- var S={base:false,done:0,total:0,delivered:0,armed:null,flash:[-9,-9,-9,-9],big:[-9,-9,-9,-9],hit:[-1,-1,-1,-1],cel:0,gi:0};
+ var S={base:false,done:0,total:0,delivered:0,armed:null,flash:[-9,-9,-9,-9],big:[-9,-9,-9,-9],tap:[-9,-9,-9,-9],holiday:false,hit:[-1,-1,-1,-1],cel:0,gi:0};
  var ft=still?8:3.7,time=0,sx=0,sy=0;
  function draw(k,x,y,w,h,a){
   if(h===undefined)h=w;if(a===undefined)a=1;
@@ -543,7 +661,9 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
     if(mine&&!A.landed){A.landed=true;S.big[i]=time;if(S.delivered<S.done)S.delivered++;setMercury(lvl(),S.total,true);allDone=S.total>0&&S.delivered>=S.total;if(allDone)S.celNext=true}
    }
    var age=time-S.flash[i],lv=level(i);
-   draw('light-'+id,0,0,1536,780,(allDone?.8:lv>0?.2+.3*lv:.06)+(age<3?.55*Math.exp(-age*5):0)+.045*sin(4*time+id));
+   var ta=time-S.tap[i];
+   draw('light-'+id,0,0,1536,780,(allDone||S.holiday?.8:lv>0?.2+.3*lv:.06)+(age<3?.55*Math.exp(-age*5):0)+(ta>=0&&ta<1.6?.5*Math.abs(sin(ta*15))*(1-ta/1.6):0)+.045*sin(4*time+id));
+   if(ta>=0&&ta<1.9)for(j=0;j<5;j++){var tq=Math.min(1,Math.max(0,(ta-j*.14)/1.2)),tw2=30+70*tq;if(tq>0&&tq<1)draw('smoke',x-tw2/2+24*tq+6*sin(j*3),y-14-tw2/2-110*tq,tw2,tw2,.38*(1-tq))}
    for(j=0;j<8;j++){
     var p=(time*.42+j/8+id*.17)%1,w=24+75*p;
     draw('smoke',x-w/2+42*p+9*sin(p*8+id),y-12-w/2-132*p,w,w,.12*(1-p));
@@ -601,6 +721,10 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
  }
  function lvl(){return Math.min(S.done,Math.max(S.delivered,S.off||0))}
  var API=window.xmasScene={state:S,level:lvl,
+  celebrate:function(){if(!S.cel){S.armed=null;S.cel=11}},
+  holiday:function(on){S.holiday=!!on},
+  santaOn:function(){return ready&&!still&&sx>-380&&sx<1700&&cv.getBoundingClientRect().bottom>0},
+  paint:function(){if(ready){try{render(0)}catch(e){}}},
   sync:function(done,total,synced){
    if(!synced)return;
    S.total=total;
@@ -610,7 +734,8 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
   }};
  cv.addEventListener('click',function(e){
   var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1536,y=(e.clientY-r.top)/r.height*780;
-  if(x>sx-160&&x<sx+580&&y>sy-40&&y<sy+270){var b=document.getElementById('ho');if(b){b.style.left=Math.max(4,Math.min(70,sx/15.36))+'%';b.style.top=((sy+255)/7.8)+'%'}hoho()}
+  if(x>sx-160&&x<sx+580&&y>sy-40&&y<sy+270){var b=document.getElementById('ho');if(b){b.style.left=Math.max(4,Math.min(70,sx/15.36))+'%';b.style.top=((sy+255)/7.8)+'%'}hoho();return}
+  if(y>430&&y<740)for(var i=0;i<4;i++)if(Math.abs(x-scene.houses[i].mouth[0])<150){S.tap[i]=time;if(still)render(0);return}
  });
  var left=Object.keys(sources).length,started=false;
  function start(){
@@ -619,6 +744,7 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
   cv.setAttribute('data-ready','yes');
   if(S.base)setMercury(lvl(),S.total,false);
  }
+ if(!boardChars())eveMoment(daysTo('2026-12-26')>=0);
  function one(){if(--left<=0)start()}
  Object.keys(sources).forEach(function(k){var im=images[k]=new Image();im.onload=one;im.onerror=one;im.src=sources[k]});
  setTimeout(start,8000);
