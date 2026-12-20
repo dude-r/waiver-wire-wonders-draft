@@ -655,10 +655,10 @@ setInterval(function(){if(document.visibilityState!=='hidden')tick()},1000);
   if(S.cel>0)for(j=0;j<12;j++){var tw=10+((j*7)%14);draw('spark',X-150-j*34+6*sin(time*5+j),y0+150+14*sin(time*3+j*1.7),tw,tw,(1-j/12)*(.5+.5*sin(time*9+j)))}
   c.strokeStyle='#bf4426';c.lineWidth=5;
   for(i=0;i<2;i++){
-   var dx=X+192+i*194,dy=y0+78-32*i+8*sin(8*t+i);
+   var dx=X+192+i*194,dy=y0+78-32*i+8*sin(5*time+i*.6);
    c.beginPath();c.moveTo(i?dx-194+36:X+53,i?dy+54:y0+105);
    c.quadraticCurveTo(dx-42,dy+72,dx+40,dy+16);c.stroke();
-   draw('deer-'+((Math.floor(t*7)+i)%4),dx-111,dy-101,212,216);
+   draw('deer-'+((Math.floor(time*6)+i)%4),dx-111,dy-101,212,216);
   }
   draw(pose,X-152,y0-9,275,228);
   draw('pine-0',-103,539,241,252);
