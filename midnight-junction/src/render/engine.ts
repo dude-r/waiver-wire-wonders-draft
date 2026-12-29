@@ -1,11 +1,11 @@
 import { BlendFunction, BloomEffect, BrightnessContrastEffect, EffectComposer, EffectPass, HueSaturationEffect, NoiseEffect, RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { AmbientLight, Box3, Color, DirectionalLight, Group, HalfFloatType, Matrix4, Mesh, NoToneMapping, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Plane, Quaternion, Ray, Raycaster, Scene, type ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget, WebGLRenderer } from 'three';
 import { N8AOPostPass } from 'n8ao';
-import { Kit, type BuiltModel, type LightDef, type SteamDef } from '../arch/kit';
+import { Glow, Kit, type BuiltModel, type LightDef, type SteamDef } from '../arch/kit';
 import { getModel } from '../arch/models';
 import { walkway } from '../arch/scenery';
 import { paintSigns } from '../arch/signs';
-import { CELLS, GRID_W, cellIndex, inGrid } from '../core/constants';
+import { CELLS, GRID_H, GRID_W, cellIndex, inGrid } from '../core/constants';
 import { clamp } from '../core/rng';
 import { getDef } from '../data/catalog';
 import { isOpen } from '../sim/clock';
@@ -31,6 +31,13 @@ import { type BeamlessMaterials, QUALITY, type Quality } from './types';
 interface Rise { id: number; t: number; h: number; base: Matrix4 }
 interface Activation { id: number; t: number; lights: LightDef[] }
 export interface FrameStats { fps: number; ms: number; calls: number; triangles: number; lights: number; people: number }
+
+/** Recessed lamps along the open edges of streets, one every second cell. Drawn by the ground shader, lit here. */
+function kerbLights(path: ArrayLike<number>): WorldLight[] {
+  const out: WorldLight[] = [], street = (x: number, z: number): boolean => { const p = path[z * GRID_W + x]!; return p > 0 && p < 4; };
+  for (let z = 0; z < GRID_H; z++) for (let x = 0; x < GRID_W; x++) { if ((x + z) % 2 || !street(x, z)) continue; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= GRID_W || nz >= GRID_H || street(nx, nz)) continue; out.push({ x: x * 4 + 2 + dx * 1.5, y: 0.35, z: z * 4 + 2 + dz * 1.5, color: 0xffb066, power: 5, radius: 11, glow: Glow.Night }); } }
+  return out;
+}
 
 /** Owns the WebGL scene. Observes the game model and draws it; never changes simulation state. */
 export class Engine {
@@ -75,10 +82,11 @@ export class Engine {
   invalidate(): void { this.dirtyEntities = this.dirtyGround = this.dirtyParcels = this.dirtyWalk = true; this.rises.length = this.activations.length = 0; this.surge = 0; }
   private matrixOf(e: Entity): Matrix4 { const c = entityCenter(getDef(e.def), e.x, e.z, e.rot); return new Matrix4().makeRotationY((e.rot * Math.PI) / 2).setPosition(c.x, 0, c.z); }
 
+  private placedLights: WorldLight[] = []; private kerbLights: WorldLight[] = [];
   private syncScene(): void {
     const w = this.game.world; if (this.dirtyParcels) { this.environs.syncParcels(w); this.dirtyParcels = false; this.dirtyEntities = true; }
     if (this.dirtyWalk) { this.dirtyWalk = false; this.buildWalkway(); this.dirtyEntities = true; }
-    if (this.dirtyGround) { this.dirtyGround = false; this.ground.sync(w); }
+    if (this.dirtyGround) { this.dirtyGround = false; this.ground.sync(w); this.kerbLights = kerbLights(w.path); if (!this.dirtyEntities) this.field.setStatic([...this.placedLights, ...this.kerbLights]); }
     if (!this.dirtyEntities) return; this.dirtyEntities = false;
     const items: Placed[] = [], lights: WorldLight[] = [...this.environs.lights, ...(this.walkModel?.lights ?? [])], steam: SteamDef[] = [...this.environs.steam], gates: GateVisual[] = [Portals.origin()];
     for (const e of w.entities.values()) {
@@ -87,7 +95,7 @@ export class Engine {
       if (getDef(e.def).category === 'gateway') { const yaw = (e.rot * Math.PI) / 2, zc = -1.2; gates.push({ id: e.id, x: m[12]! + Math.sin(yaw) * zc, y: 1.5, z: m[14]! + Math.cos(yaw) * zc, yaw, ring: true }); }
     }
     this.crew = []; for (const e of w.entities.values()) { const model = getModel(e.def, e.level); if (!model.staff.length) continue; const m = this.matrixOf(e).elements, home = getDef(e.def).dimension; this.crew.push({ biz: e.id, actors: model.staff.map((s, i) => { const x = m[0]! * s.x + m[8]! * s.z + m[12]!, z = m[2]! * s.x + m[10]! * s.z + m[14]!, h = s.ry + (e.rot * Math.PI) / 2; return { id: -(e.id * 32 + i + 1), x, px: x, y: s.y, py: s.y, z, pz: z, heading: h, pHeading: h, pose: s.pose, hidden: false, umbrella: false, moving: 0, person: { seed: e.id * 77 + i * 13, home } }; }) }); }
-    this.batches.sync(items); this.field.setStatic(lights); this.steam.set(steam); this.portals.sync(gates); this.atmosphere.shadowsDirty = true;
+    this.batches.sync(items); this.placedLights = lights; this.field.setStatic([...lights, ...this.kerbLights]); this.steam.set(steam); this.portals.sync(gates); this.atmosphere.shadowsDirty = true;
   }
 
   private buildWalkway(): void {
@@ -124,7 +132,7 @@ export class Engine {
     this.activations = this.activations.filter((a) => { a.t += dt; const k = clamp((a.t - 1.4) / 5.6, 0, 1), flick = k < 0.45 && a.t > 1.4 ? (Math.sin(a.t * 37) * Math.sin(a.t * 23) > -0.2 ? 1 : 0.25) : 1, burst = Math.exp(-(((a.t - 7.2) / 0.55) ** 2)) * 2.2, p = k * k * flick + burst; this.portals.set(a.id, p); for (const l of a.lights) moving.push({ ...l, power: l.power * p }); if (a.t > 9.5) { this.portals.set(a.id, 1); this.dirtyEntities = true; return false; } return true; });
     this.lightAcc++; this.field.setMoving(moving); if (this.lightAcc >= QUALITY[this.quality].lightEvery || this.field.dirty) { this.lightAcc = 0; this.field.render(this.renderer, this.hour, this.t); }
     if (this.frame % 30 === 1) this.onShift = this.crew.flatMap((c) => { const b = g.economy.businesses.get(c.biz); return b && !isOpen(b.stats.hours, g.clock.hour) ? [] : c.actors; });
-    const n = this.people.update(g.visitors.list, this.onShift, g.alpha, g.paused ? 0 : dt * g.speed, this.t, f, 420); this.rain.update(g.weather.rain, dist);
+    const n = this.people.update(g.visitors.list, this.onShift, g.alpha, g.paused ? 0 : dt * g.speed, this.t, f, Math.min(420, dist * 1.5 + 70)); this.rain.update(g.weather.rain, dist); this.people.setDistance(dist, this.quality === 'low' ? 70 : this.quality === 'medium' ? 110 : 165); this.batches.cull(cam); this.environs.cull(cam);
     this.shadowClock += dt; if (this.renderer.shadowMap.enabled && (this.atmosphere.shadowsDirty || this.shadowClock > 0.12)) { this.renderer.shadowMap.needsUpdate = true; this.atmosphere.shadowsDirty = false; this.shadowClock = 0; }
     this.renderer.info.reset(); this.reflection.render(this.renderer, this.scene, cam); this.composer.render(dt); const i = this.renderer.info.render, ms = performance.now() - t0, s = this.stats; s.calls = i.calls; s.triangles = i.triangles; s.lights = this.field.count; s.people = n; s.ms = s.ms ? s.ms * 0.9 + ms * 0.1 : ms; if (dt > 0) s.fps = s.fps ? s.fps * 0.94 + (0.06 / dt) : 1 / dt;
   }

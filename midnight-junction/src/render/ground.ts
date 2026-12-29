@@ -22,11 +22,11 @@ const SURFACE = /* glsl */ `
   vec4 nE = cellAt(ci + ivec2(1,0)), nW = cellAt(ci - ivec2(1,0)), nS = cellAt(ci + ivec2(0,1)), nN = cellAt(ci - ivec2(0,1));
   vec4 de = vec4(4. - fc.x, fc.x, 4. - fc.y, fc.y); // E W S N distances to the cell edge
   float layer = 8., sc = 4.; vec3 base = vec3(.030,.031,.034); float rgh = .82; float pud = .55; vec2 tuv = vWP.xz;
-  if (type > .5 && type < 1.5) { layer = 3.; base = vec3(.078,.077,.077); rgh = .5; pud = .44; }
-  else if (type > 1.5 && type < 2.5) { layer = 8.; base = vec3(.046,.046,.050); rgh = .5; pud = .72; }
+  if (type > .5 && type < 1.5) { layer = 3.; base = vec3(.118,.113,.106); rgh = .5; pud = .44; }
+  else if (type > 1.5 && type < 2.5) { layer = 8.; base = vec3(.070,.068,.070); rgh = .5; pud = .72; }
   else if (type > 2.5 && type < 3.5) { layer = 11.; sc = 6.; base = vec3(.066,.066,.069); rgh = .36; pud = .48; }
   else if (type > 3.5) { layer = 10.; sc = 2.6; base = vec3(.030,.052,.024); rgh = .95; pud = .12; }
-  else if (inside) { bool own = flag(cd, 1.) > .5; base = own ? vec3(.074,.070,.067) : vec3(.040,.041,.045); rgh = .88; pud = own ? .5 : .4; }
+  else if (inside) { bool own = flag(cd, 1.) > .5; base = own ? vec3(.060,.055,.050) : vec3(.040,.041,.045); rgh = .88; pud = own ? .5 : .4; }
   vec4 dt = texture(uDetail, vec3(tuv / sc, layer)); vec4 mac = texture(uDetail, vec3(tuv / 37., 0.)); vec4 mac2 = texture(uDetail, vec3(tuv.yx / 13.7, 6.));
   vec3 col = base * dt.r * 1.417 * (.62 + mac.r * .55); float ro = clamp(rgh + (dt.g - .5) * .8, .05, 1.); vec2 nxy = (dt.ba * 2. - 1.) * (type > 3.5 ? 1.2 : .7);
   if (type > 3.5) { col *= .6 + .8 * vnoise(vWP.xz * 1.7); col = mix(col, col * vec3(1.5,1.1,.6), smoothstep(.55,.9,vnoise(vWP.xz * .21))); }
@@ -40,6 +40,7 @@ const SURFACE = /* glsl */ `
     vec4 occ = vec4(flag(nE, 2.), flag(nW, 2.), flag(nS, 2.), flag(nN, 2.)); vec4 s = mix(vec4(1.), smoothstep(vec4(-.4), vec4(2.4), de), occ); ao = min(min(s.x, s.y), min(s.z, s.w)); ao = mix(.42, 1., ao); if (flag(cd, 2.) > .5) ao *= .5; if (flag(cd, 4.) > .5) ao *= .55;
     if (path) { vec4 np = vec4(isPath(nE), isPath(nW), isPath(nS), isPath(nN)); vec4 e4 = mix(de, vec4(9.), np); float ed = min(min(e4.x, e4.y), min(e4.z, e4.w)); // kerb and gutter
       float jt = fract((e4.x < 8. || e4.y < 8. ? vWP.z : vWP.x) / 1.); float kerb = smoothstep(.34, .31, ed); col = mix(col, vec3(.15,.145,.135) * (.75 + .35 * mac.r) * (1. - .5 * step(jt, .03)), kerb); ro = mix(ro, .6, kerb); float gut = smoothstep(.62, .5, ed) * (1. - kerb); col *= 1. - .6 * gut; ro = mix(ro, .16, gut * uWet); nxy *= 1. - kerb * .5; pud = mix(pud, 1., gut); pud *= 1. - kerb * .9;
+      if (type < 3.5 && mod(float(ci.x + ci.y), 2.) < .5) { vec2 al = e4.x < .6 || e4.y < .6 ? vec2(abs(fc.y - 2.), ed) : vec2(abs(fc.x - 2.), ed); if (ed < .6) { float lamp = smoothstep(.30, .26, al.x) * smoothstep(.055, .03, abs(al.y - .17)); sEmit += vec3(1., .62, .28) * lamp * uNight * 2.6; } }
       vec4 nt = vec4(typeOf(nE), typeOf(nW), typeOf(nS), typeOf(nN)); vec4 dif = step(.5, abs(nt - type)) * np; vec4 e5 = mix(vec4(9.), de, dif); float jd = min(min(e5.x, e5.y), min(e5.z, e5.w)); col = mix(col, vec3(.13,.125,.115), smoothstep(.14,.11,jd)); }
   } else { // Surrounding streets.
     vec2 o = max(vec2(-vWP.x, -vWP.z), vec2(vWP.x - ${(GRID_W * 4).toFixed(1)}, vWP.z - ${(GRID_H * 4).toFixed(1)})); float d = max(o.x, o.y), along = o.x > o.y ? vWP.z : vWP.x; bool north = vWP.z < 0. && vWP.x > 0. && vWP.x < 320.;
@@ -48,7 +49,7 @@ const SURFACE = /* glsl */ `
   // Water: broad noise decides where puddles sit, fine detail breaks the edges.
   float wn1 = vnoise(vWP.xz * .19 + 3.) * .42 + vnoise(vWP.xz * .71) * .28 + vnoise(vWP.xz * 2.3) * .13 + mac2.g * .32; float puddle = smoothstep(.98 - pud * .72, 1.20 - pud * .72, wn1 + uWet * .28 - .14) * smoothstep(.2, .7, uWet); float damp = uWet * (type > 3.5 ? .3 : 1.);
   col *= mix(1., .55, damp); ro = mix(ro, ro * .55 + .05, damp); ro = mix(ro, .035, puddle); nxy *= mix(1., .08, puddle) * mix(1., .42, damp); vec2 rip = uRain > .03 ? ripples(vWP.xz) * uRain * (.12 + .5 * puddle) * smoothstep(260., 90., length(vWP - cameraPosition)) : vec2(0.); nxy += rip;
-  wn = normalize(vec3(nxy.x, 2.1, nxy.y)); col *= ao; if (inside) sEmit += col * vec3(.62, .68, .82) * uNight * (path ? .30 : flag(cd, 1.) > .5 ? .30 : .12); diffuseColor.rgb = col; sRough = ro; sMetal = 0.;
+  wn = normalize(vec3(nxy.x, 2.1, nxy.y)); col *= ao; if (inside) sEmit += col * vec3(.62, .68, .82) * uNight * (path ? .34 : flag(cd, 1.) > .5 ? .26 : .12); diffuseColor.rgb = col; sRough = ro; sMetal = 0.;
   if (uReflOn > .5) {
     vec4 pr = uReflMat * vec4(vWP, 1.); vec2 ruv = pr.xy / pr.w + wn.xz * vec2(.05, .09); float sp = mix(.0012, .062, smoothstep(.03, .6, ro)), lod = mix(0., 4.6, smoothstep(.03, .55, ro)); vec3 acc = vec3(0.); float ws = 0.;
     for (int i = -3; i <= 3; i++) { float x = float(i) / 3., w = exp(-x * x * 1.8); vec2 uvv = clamp(ruv + vec2(sin(float(i) * 2.4) * sp * .10, x * sp), .002, .998); acc += min(textureLod(uReflMap, uvv, lod + .5).rgb, vec3(3.6)) * w; ws += w; }

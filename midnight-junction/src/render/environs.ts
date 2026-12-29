@@ -1,4 +1,4 @@
-import { Group, InstancedMesh, type Material, Matrix4, Mesh, Object3D } from 'three';
+import { type Camera, Group, InstancedMesh, type Material, Matrix4, Mesh, Object3D } from 'three';
 import { type BuiltModel, Kit, type LightDef, type SteamDef } from '../arch/kit';
 import { STATION_S, TRACK_LENGTH, trackAt } from '../arch/rail';
 import { lowBlock, railCar, roadLamp, terminal, tower, viaduct } from '../arch/scenery';
@@ -50,6 +50,7 @@ export class Environs {
   get lights(): LightDef[] { return [...this.lightsFixed, ...this.parcelLights]; }
   get steam(): SteamDef[] { return [...this.steamFixed, ...this.parcelSteam]; }
 
+  cull(cam: Camera): void { this.blocks.cull(cam); this.city.cull(cam); }
   updateTrain(dt: number): void {
     const t = this.train, len = (CARS - 1) * GAP; if (t.wait > 0) { t.wait -= dt; t.v = 0; if (t.wait <= 0) { t.stopped = false; this.onTrain?.('depart'); } } else {
       const stopAt = STATION_S - 6, ahead = (stopAt - t.s) * t.dir; let target = 21; if (!t.served && ahead > -1) { target = Math.min(21, Math.sqrt(Math.max(0, 2 * 1.7 * ahead))); if (ahead < 0.35 || (target < 0.4 && ahead < 1)) { t.s = stopAt; t.v = 0; t.wait = 13; t.served = true; t.stopped = true; this.onTrain?.('arrive'); } } t.v = target < t.v ? target : damp(t.v, target, 0.22, dt); if (!t.stopped) t.s += Math.max(0.25, t.v) * t.dir * dt;

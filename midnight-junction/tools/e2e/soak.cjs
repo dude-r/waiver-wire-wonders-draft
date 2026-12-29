@@ -1,0 +1,6 @@
+// The real frame loop, untouched: does it keep running, does Auto quality react, does memory stay flat?
+module.exports = async (p, T) => {
+  const G = (f, a) => p.evaluate(f, a); await p.click('text=Showcase'); await T.wait(4000); const a = await G(() => ({ q: app.engine.quality, s: app.engine.resolutionScale, t: app.game.time, g: app.engine.renderer.info.memory.geometries, x: app.engine.renderer.info.memory.textures }));
+  await p.click('[aria-label="Map overlays"]').catch(() => {}); await T.wait(800); await G(() => app.hud.toggleOverlayMenu()); await T.wait(18000); const b = await G(() => ({ q: app.engine.quality, s: app.engine.resolutionScale, t: app.game.time, g: app.engine.renderer.info.memory.geometries, x: app.engine.renderer.info.memory.textures, fps: +app.engine.stats.fps.toFixed(1), calls: app.engine.stats.calls, tris: app.engine.stats.triangles, heap: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6), boot: document.getElementById('boot').hidden }));
+  console.log(JSON.stringify(a), JSON.stringify(b)); T.ok('time keeps moving', b.t > a.t + 1, (b.t - a.t).toFixed(1)); T.ok('no crash screen', b.boot); T.ok('Auto lowers quality on a slow device', ['low', 'medium', 'high', 'ultra'].indexOf(b.q) < 2 || b.s < 1, `${b.q} ${b.s}`); T.ok('GPU resources stay flat', b.g - a.g < 40 && b.x - a.x < 12);
+};

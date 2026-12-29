@@ -18,7 +18,9 @@ type Ring = [y: number, rx: number, rz: number, cx?: number, cz?: number];
 /** Lofted human figure, about 1.75 m tall, built from elliptical sections so silhouettes stay natural. */
 function figure(detail: number): BufferGeometry {
   const pos: number[] = [], nor: number[] = [], part: number[] = [], idx: number[] = [];
-  const loft = (rings: Ring[], seg: number, color: C, limb: L, flag: F = F.None, caps = true): void => {
+  const loft = (all: Ring[], sides: number, color: C, limb: L, flag: F = F.None, cap = true): void => {
+    // The far figure keeps every silhouette but halves the rings and sides.
+    const far = detail < 0, seg = far ? Math.min(sides, color === C.Canopy ? 7 : 4) : sides, rings = far ? all.filter((_, i) => i === 0 || i === all.length - 1 || (all.length > 3 && i % 2 === 1)) : all, caps = cap && !(far && color !== C.Hair && color !== C.Skin);
     const base = pos.length / 3, n = seg;
     rings.forEach((r, k) => { const [y, rx, rz, cx = 0, cz = 0] = r, a = rings[Math.max(0, k - 1)]!, b = rings[Math.min(rings.length - 1, k + 1)]!, dy = b[0] - a[0] || 1e-3, dr = (b[1] + b[2] - a[1] - a[2]) / 2; for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, s = Math.sin(t), c = Math.cos(t); pos.push(cx + s * rx, y, cz + c * rz); const nx = s / Math.max(rx, 0.01), nz = c / Math.max(rz, 0.01), l = Math.hypot(nx, nz), ny = -dr / dy, m = Math.hypot(1, ny); nor.push((nx / l) / m * Math.sign(dy), ny / m * Math.sign(dy) , (nz / l) / m * Math.sign(dy)); part.push(color, limb, flag); } });
     for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < n; i++) { const a = base + k * n + i, b = base + k * n + ((i + 1) % n), c = a + n, d = b + n; idx.push(a, b, d, a, d, c); }
@@ -37,7 +39,7 @@ function figure(detail: number): BufferGeometry {
   for (const [k, leg, arm] of [[-1, L.LegL, L.ArmL], [1, L.LegR, L.ArmR]] as const) {
     const x = k * 0.088; loft([[0.1, 0.045, 0.05, x], [0.28, 0.052, 0.058, x], [0.46, 0.058, 0.064, x], [0.52, 0.064, 0.07, x, 0.004], [0.72, 0.078, 0.088, x], [0.93, 0.09, 0.104, x * 0.95]], sl, C.Pants, leg, 0, false);
     loft([[0.0, 0.048, 0.12, x, 0.045], [0.04, 0.05, 0.125, x, 0.045], [0.085, 0.045, 0.085, x, 0.015], [0.13, 0.046, 0.052, x]], 7, C.Shoe, leg);
-    const a = k * 0.235; loft([[0.93, 0.034, 0.036, a, 0.02], [1.02, 0.036, 0.04, a, 0.012], [1.16, 0.044, 0.048, a], [1.32, 0.052, 0.056, k * 0.228], [1.44, 0.058, 0.062, k * 0.2]], sl, C.Coat, arm);
+    const a = k * 0.222; loft([[0.93, 0.034, 0.036, a, 0.02], [1.02, 0.036, 0.04, a, 0.012], [1.16, 0.044, 0.048, a], [1.32, 0.052, 0.056, k * 0.228], [1.44, 0.058, 0.062, k * 0.2]], sl, C.Coat, arm);
     loft([[0.83, 0.022, 0.034, a, 0.028], [0.88, 0.032, 0.042, a, 0.026], [0.94, 0.028, 0.03, a, 0.02]], 5, C.Skin, arm);
     loft([[1.18, 0.05, 0.052, a], [1.2, 0.05, 0.052, a]], sl, C.Glow, arm, F.Visor, false);
   }
@@ -72,13 +74,13 @@ const VBEGIN = `transformed = pp; ${COLOR}`;
 
 /** All visitors in two instanced draw calls. Limb motion happens on the GPU; the CPU only writes transforms. */
 export class People {
-  readonly mesh: InstancedMesh; readonly shadows: InstancedMesh;
+  readonly mesh: InstancedMesh; readonly shadows: InstancedMesh; private near: BufferGeometry; private far: BufferGeometry;
   private anim: InstancedBufferAttribute; private c0: InstancedBufferAttribute; private c1: InstancedBufferAttribute; private c2: InstancedBufferAttribute;
   private phase = new Map<number, number>(); private slotOwner: number[] = []; private m = new Matrix4(); private col = new Color(); private look = new Map<number, { c0: number[]; c1: number[]; c2: number[]; scale: number; girth: number; flags: number }>();
 
   constructor(readonly max: number, detail: number, castShadow: boolean) {
-    const geo = figure(detail), attr = (): InstancedBufferAttribute => { const a = new InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(DynamicDrawUsage); return a; };
-    this.anim = attr(); this.c0 = attr(); this.c1 = attr(); this.c2 = attr(); geo.setAttribute('aAnim', this.anim); geo.setAttribute('aC0', this.c0); geo.setAttribute('aC1', this.c1); geo.setAttribute('aC2', this.c2);
+    const geo = (this.near = figure(detail)), far = (this.far = figure(-1)), attr = (): InstancedBufferAttribute => { const a = new InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(DynamicDrawUsage); return a; };
+    this.anim = attr(); this.c0 = attr(); this.c1 = attr(); this.c2 = attr(); for (const g of [geo, far]) { g.setAttribute('aAnim', this.anim); g.setAttribute('aC0', this.c0); g.setAttribute('aC1', this.c1); g.setAttribute('aC2', this.c2); }
     const mat = patchStandard(new MeshStandardMaterial({ roughness: 0.75 }), { people: true }, { vertHead: VERT_HEAD, vertNormal: 'vec3 pp = position; pose(pp, objectNormal);', vertBegin: VBEGIN, fragHead: 'varying vec4 vPC;', surface: 'diffuseColor.rgb = vPC.rgb; sRough = mix(.8, .42, uWet * uRain); sEmit = vPC.rgb * vPC.a * mix(.15, 1., uNight);' });
     this.mesh = new InstancedMesh(geo, mat, max); this.mesh.instanceMatrix.setUsage(DynamicDrawUsage); this.mesh.frustumCulled = false; this.mesh.castShadow = castShadow; this.mesh.receiveShadow = true;
     const depth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking }); depth.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_HEAD}`).replace('#include <begin_vertex>', `vec3 pp = position, nn = vec3(0.,1.,0.); pose(pp, nn); vec3 transformed = pp;`); }; this.mesh.customDepthMaterial = depth;
@@ -86,6 +88,9 @@ export class People {
     const sm = new MeshBasicMaterial({ color: 0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); sm.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aA; varying float vA;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vA;').replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a = vA * .62;'); };
     this.shadows = new InstancedMesh(disc, sm, max); this.shadows.instanceMatrix.setUsage(DynamicDrawUsage); this.shadows.frustumCulled = false; this.shadows.layers.set(1); this.shadows.renderOrder = 1;
   }
+
+  /** Past this camera distance a figure is under about 25 pixels tall, so the light version is used. */
+  setDistance(dist: number, limit: number): void { const g = dist > (this.mesh.geometry === this.far ? limit * 0.92 : limit) ? this.far : this.near; if (this.mesh.geometry !== g) this.mesh.geometry = g; }
 
   private appearance(v: Actor): { c0: number[]; c1: number[]; c2: number[]; scale: number; girth: number; flags: number } {
     let k = this.look.get(v.id); if (k) return k; const R = new Rng(v.person.seed), d = dimension(v.person.home), hex = (h: number): number[] => { this.col.setHex(h); return [this.col.r, this.col.g, this.col.b]; };
@@ -107,5 +112,5 @@ export class People {
     this.mesh.count = this.shadows.count = n; this.mesh.instanceMatrix.needsUpdate = this.shadows.instanceMatrix.needsUpdate = this.anim.needsUpdate = this.c0.needsUpdate = true;
     if (this.look.size > this.max * 3) { const live = new Set([...list, ...staff].map((v) => v.id)); for (const id of [...this.look.keys()]) if (!live.has(id)) { this.look.delete(id); this.phase.delete(id); } } return n;
   }
-  dispose(): void { this.mesh.geometry.dispose(); this.mesh.dispose(); this.shadows.geometry.dispose(); this.shadows.dispose(); }
+  dispose(): void { this.near.dispose(); this.far.dispose(); this.mesh.dispose(); this.shadows.geometry.dispose(); this.shadows.dispose(); }
 }
