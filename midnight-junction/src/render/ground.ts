@@ -26,7 +26,7 @@ const SURFACE = /* glsl */ `
   else if (type > 1.5 && type < 2.5) { layer = 8.; base = vec3(.046,.046,.050); rgh = .5; pud = .72; }
   else if (type > 2.5 && type < 3.5) { layer = 11.; sc = 6.; base = vec3(.066,.066,.069); rgh = .36; pud = .48; }
   else if (type > 3.5) { layer = 10.; sc = 2.6; base = vec3(.030,.052,.024); rgh = .95; pud = .12; }
-  else if (inside) { bool own = flag(cd, 1.) > .5; base = own ? vec3(.044,.042,.041) : vec3(.021,.022,.025); rgh = .88; pud = own ? .5 : .4; }
+  else if (inside) { bool own = flag(cd, 1.) > .5; base = own ? vec3(.074,.070,.067) : vec3(.040,.041,.045); rgh = .88; pud = own ? .5 : .4; }
   vec4 dt = texture(uDetail, vec3(tuv / sc, layer)); vec4 mac = texture(uDetail, vec3(tuv / 37., 0.)); vec4 mac2 = texture(uDetail, vec3(tuv.yx / 13.7, 6.));
   vec3 col = base * dt.r * 1.417 * (.62 + mac.r * .55); float ro = clamp(rgh + (dt.g - .5) * .8, .05, 1.); vec2 nxy = (dt.ba * 2. - 1.) * (type > 3.5 ? 1.2 : .7);
   if (type > 3.5) { col *= .6 + .8 * vnoise(vWP.xz * 1.7); col = mix(col, col * vec3(1.5,1.1,.6), smoothstep(.55,.9,vnoise(vWP.xz * .21))); }
@@ -48,16 +48,16 @@ const SURFACE = /* glsl */ `
   // Water: broad noise decides where puddles sit, fine detail breaks the edges.
   float wn1 = vnoise(vWP.xz * .19 + 3.) * .42 + vnoise(vWP.xz * .71) * .28 + vnoise(vWP.xz * 2.3) * .13 + mac2.g * .32; float puddle = smoothstep(.98 - pud * .72, 1.20 - pud * .72, wn1 + uWet * .28 - .14) * smoothstep(.2, .7, uWet); float damp = uWet * (type > 3.5 ? .3 : 1.);
   col *= mix(1., .55, damp); ro = mix(ro, ro * .55 + .05, damp); ro = mix(ro, .035, puddle); nxy *= mix(1., .08, puddle) * mix(1., .42, damp); vec2 rip = uRain > .03 ? ripples(vWP.xz) * uRain * (.12 + .5 * puddle) * smoothstep(260., 90., length(vWP - cameraPosition)) : vec2(0.); nxy += rip;
-  wn = normalize(vec3(nxy.x, 2.1, nxy.y)); col *= ao; diffuseColor.rgb = col; sRough = ro; sMetal = 0.;
+  wn = normalize(vec3(nxy.x, 2.1, nxy.y)); col *= ao; if (inside) sEmit += col * vec3(.62, .68, .82) * uNight * (path ? .30 : flag(cd, 1.) > .5 ? .30 : .12); diffuseColor.rgb = col; sRough = ro; sMetal = 0.;
   if (uReflOn > .5) {
     vec4 pr = uReflMat * vec4(vWP, 1.); vec2 ruv = pr.xy / pr.w + wn.xz * vec2(.05, .09); float sp = mix(.0012, .062, smoothstep(.03, .6, ro)), lod = mix(0., 4.6, smoothstep(.03, .55, ro)); vec3 acc = vec3(0.); float ws = 0.;
     for (int i = -3; i <= 3; i++) { float x = float(i) / 3., w = exp(-x * x * 1.8); vec2 uvv = clamp(ruv + vec2(sin(float(i) * 2.4) * sp * .10, x * sp), .002, .998); acc += min(textureLod(uReflMap, uvv, lod + .5).rgb, vec3(3.6)) * w; ws += w; }
     vec3 V = normalize(cameraPosition - vWP); float fr = pow(1. - max(V.y, 0.), 3.); float k = mix(.035, .33, damp) * (1. - smoothstep(.5, 1., ro)) ; k = mix(k, .56, puddle); k = clamp(k * (.75 + fr * 1.6), 0., .95) * mix(.55, 1., ao);
     sEmit += acc / ws * k; diffuseColor.rgb *= 1. - k * .5;
-  } else { vec3 V = normalize(vWP - cameraPosition), R = reflect(V, wn), E, D; lightField(vWP + R * 3.5, E, D); vec3 E2; lightField(vWP + R * 9., E2, D); float k = mix(.02, .10, damp); k = mix(k, .26, puddle); sEmit += (E * .6 + E2 * .6) * k; }
-  if (uOverlayOn > .5 && inside) { vec2 ouv = vWP.xz / vec2(${(GRID_W * 4).toFixed(1)}, ${(GRID_H * 4).toFixed(1)}); float v = texture2D(uOverlay, ouv).r; float m = texture2D(uOverlay, ouv).g; vec3 oc = ramp(clamp(v, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, oc * .25, m * .85); sEmit = mix(sEmit * .35, oc * .55, m * .8); }
-  if (inside && uGrid > .01) { vec2 g2 = min(fc, 4. - fc); float gl = smoothstep(.06, .025, min(g2.x, g2.y)); float own = flag(cd, 1.); sEmit += vec3(.30,.55,.68) * gl * uGrid * (own > .5 ? .30 : .0);
-    vec2 pf = abs(fract(vWP.xz / ${(PARCEL * 4).toFixed(1)} + .5) - .5) * ${(PARCEL * 4).toFixed(1)}; float pl = smoothstep(.22, .12, min(pf.x, pf.y)); sEmit += mix(vec3(.10,.14,.18), vec3(.55,.36,.14), own) * pl * uGrid * 1.1;
+  } else { vec3 V = normalize(vWP - cameraPosition), R = reflect(V, wn), E, D; lightField(vWP + R * 3.5, E, D); vec3 E2; lightField(vWP + R * 9., E2, D); float k = mix(.02, .10, damp); k = mix(k, .17, puddle); sEmit += (E * .6 + E2 * .6) * k; }
+  if (uOverlayOn > .5 && inside) { vec2 ouv = vWP.xz / vec2(${(GRID_W * 4).toFixed(1)}, ${(GRID_H * 4).toFixed(1)}); float v = texture2D(uOverlay, ouv).r; float m = texture2D(uOverlay, ouv).g; vec3 oc = ramp(clamp(v, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, oc * .16, m * .8); sEmit = mix(sEmit * .4, oc * .2, m * .85); }
+  if (inside && uGrid > .01) { vec2 g2 = min(fc, 4. - fc); float fw = max(length(vec2(dFdx(vWP.x), dFdy(vWP.x))), length(vec2(dFdx(vWP.z), dFdy(vWP.z)))); float gl = (1. - smoothstep(.03, .03 + max(fw * 1.3, .02), min(g2.x, g2.y))) * smoothstep(.55, .12, fw); float own = flag(cd, 1.); sEmit += vec3(.30,.55,.68) * gl * uGrid * (own > .5 ? .30 : .0);
+    vec2 pf = abs(fract(vWP.xz / ${(PARCEL * 4).toFixed(1)} + .5) - .5) * ${(PARCEL * 4).toFixed(1)}; float pl = (1. - smoothstep(.12, .12 + max(fw * 1.2, .1), min(pf.x, pf.y))); sEmit += mix(vec3(.10,.14,.18), vec3(.55,.36,.14), own) * pl * uGrid * 1.1;
     float pid = floor(vWP.z / 64.) * 5. + floor(vWP.x / 64.); if (abs(pid - uParcel) < .5) { float dg = smoothstep(.55, .45, abs(fract((vWP.x + vWP.z) / 5.) - .5) * 2.); sEmit += vec3(.9,.55,.2) * (.05 + .10 * dg); } }
   float mk = floor(cd.b * 255. + .5); if (mk > .5) { vec2 g3 = min(fc, 4. - fc); float bd = smoothstep(.2, .08, min(g3.x, g3.y)); vec3 mc = mk < 1.5 ? vec3(.12,.75,.85) : mk < 2.5 ? vec3(1.,.16,.10) : mk < 3.5 ? vec3(1.,.72,.35) : vec3(1.,.55,.1); sEmit += mc * (.16 + .5 * bd); }
 }

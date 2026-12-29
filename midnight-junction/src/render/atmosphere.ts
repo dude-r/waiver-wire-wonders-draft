@@ -7,16 +7,16 @@ import { COMMON, G } from './shared';
 interface Key { h: number; top: number; low: number; fog: number; sun: number; si: number; amb: number; ai: number }
 /** Hour-by-hour grade. Night is the reference look; daylight stays overcast and industrial. */
 const KEYS: Key[] = [
-  { h: 0, top: 0x05080f, low: 0x141c2a, fog: 0x0c131d, sun: 0x9fbce6, si: 0.95, amb: 0x465a76, ai: 1.35 },
-  { h: 4.2, top: 0x070b14, low: 0x1a2536, fog: 0x101926, sun: 0x8fb4e8, si: 0.95, amb: 0x4a5e7a, ai: 1.35 },
+  { h: 0, top: 0x05080f, low: 0x141c2a, fog: 0x0c131d, sun: 0x9fbce6, si: 1.7, amb: 0x566c8c, ai: 2.15 },
+  { h: 4.2, top: 0x070b14, low: 0x1a2536, fog: 0x101926, sun: 0x8fb4e8, si: 1.7, amb: 0x5a7090, ai: 2.15 },
   { h: 5.8, top: 0x1d2a40, low: 0x5a5468, fog: 0x39404f, sun: 0xffb08a, si: 1.6, amb: 0x66789a, ai: 1.9 },
   { h: 7.6, top: 0x52657c, low: 0xa99a90, fog: 0x7f8389, sun: 0xffd2a4, si: 4.6, amb: 0x9fb0c4, ai: 3.0 },
   { h: 12, top: 0x6d8197, low: 0xa6b0b8, fog: 0x929da6, sun: 0xfff0dc, si: 6, amb: 0xafbecc, ai: 3.6 },
   { h: 16, top: 0x64768b, low: 0xb3a898, fog: 0x8f9294, sun: 0xffdcb0, si: 5.8, amb: 0xa8b4c2, ai: 3.2 },
   { h: 17.6, top: 0x46506a, low: 0xc98a5c, fog: 0x8a6c5c, sun: 0xff9c52, si: 5.2, amb: 0x8a88a0, ai: 2.2 },
-  { h: 18.7, top: 0x1c2440, low: 0x8a4a46, fog: 0x43363f, sun: 0xff6a3c, si: 2.2, amb: 0x5c6080, ai: 1.7 },
-  { h: 20, top: 0x090e1a, low: 0x222a40, fog: 0x141b29, sun: 0x8fa8e0, si: 0.9, amb: 0x495c7a, ai: 1.35 },
-  { h: 24, top: 0x05080f, low: 0x141c2a, fog: 0x0c131d, sun: 0x9fbce6, si: 0.95, amb: 0x465a76, ai: 1.35 },
+  { h: 18.7, top: 0x1c2440, low: 0x8a4a46, fog: 0x43363f, sun: 0xff6a3c, si: 2.4, amb: 0x666c8c, ai: 2.1 },
+  { h: 20, top: 0x090e1a, low: 0x222a40, fog: 0x141b29, sun: 0x8fa8e0, si: 1.6, amb: 0x586e90, ai: 2.1 },
+  { h: 24, top: 0x05080f, low: 0x141c2a, fog: 0x0c131d, sun: 0x9fbce6, si: 1.7, amb: 0x566c8c, ai: 2.15 },
 ];
 const A = new Color(), B = new Color();
 const mix = (out: Color, a: number, b: number, t: number): Color => out.copy(A.setHex(a)).lerp(B.setHex(b), t);
@@ -24,7 +24,7 @@ const mix = (out: Color, a: number, b: number, t: number): Color => out.copy(A.s
 /** Sky, sun or moon, fog, wetness and lightning. Writes the shared uniforms every frame. */
 export class Atmosphere {
   readonly sun = new DirectionalLight(0xffffff, 1); private hemi = new HemisphereLight(0x33465f, 0x14100c, 1); private amb = new AmbientLight(0x222a35, 0.12);
-  private flash = 0; private strikes = 0; private second = 0; private snap = new Vector3(1e9, 0, 0); private lastSun = new Vector3(); shadowsDirty = true; readonly sky: Mesh; private uCloud = { value: 0.8 }; private uSunDir = { value: new Vector3(0, 1, 0) }; private uSunCol = { value: new Color() };
+  private flash = 0; private strikes = 0; private second = 0; private snap = new Vector3(1e9, 0, 0); private lastSun = new Vector3(); shadowsDirty = true; /** 0..1 extra fill while building, so unlit ground stays readable. */ workLight = 0; private fill = 0; readonly sky: Mesh; private uCloud = { value: 0.8 }; private uSunDir = { value: new Vector3(0, 1, 0) }; private uSunCol = { value: new Color() };
 
   constructor(private scene: Scene, r: WebGLRenderer, shadowSize: number) {
     scene.add(this.sun, this.sun.target, this.hemi, this.amb); this.sun.castShadow = shadowSize > 0; const s = this.sun.shadow; s.mapSize.set(shadowSize || 512, shadowSize || 512); s.bias = -0.0006; s.normalBias = 0.25; s.camera.near = 10; s.camera.far = 420; s.radius = 3;
@@ -49,11 +49,11 @@ export class Atmosphere {
 
   update(hour: number, w: Weather, dt: number, t: number, focus: Vector3, dist: number, reducedFlash: boolean): void {
     let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1]!.h <= hour) i++; const a = KEYS[i]!, b = KEYS[i + 1]!, k = clamp((hour - a.h) / (b.h - a.h), 0, 1), night = Clock.nightAt(hour), cloud = w.cloud;
-    G.uTime.value = t; G.uNight.value = night; G.uWet.value = w.wet; G.uRain.value = w.rain; this.uCloud.value = cloud;
+    G.uTime.value = t; G.uWork.value = this.fill; G.uNight.value = night; G.uWet.value = w.wet; G.uRain.value = w.rain; this.uCloud.value = cloud;
     mix(G.uSkyTop.value, a.top, b.top, k); mix(G.uSkyLow.value, a.low, b.low, k); mix(G.uFogColor.value, a.fog, b.fog, k); G.uFogDensity.value = 0.0011 + 0.0034 * w.fog; G.uFogStart.value = Math.max(70, dist * 1.02); G.uLFGain.value = lerp(0.35, 1, night);
     if (w.strikes !== this.strikes) { if (w.strikes > this.strikes) this.strike(); this.strikes = w.strikes; } if (this.second > 0 && (this.second -= dt) <= 0) this.flash = Math.max(this.flash, 0.75); this.flash = damp(this.flash, 0, 7, dt); G.uFlash.value = this.flash * (reducedFlash ? 0.15 : 1);
     const day = hour > 5.4 && hour < 18.9, p = day ? (hour - 5.4) / 13.5 : 0, az = p * Math.PI, el = Math.max(0.16, Math.sin(p * Math.PI)); const d = day ? new Vector3(Math.cos(az) * 1.1, el * 1.15, 0.45 + 0.25 * el) : new Vector3(0.55, 0.95, -0.42); d.normalize();
-    mix(this.sun.color, a.sun, b.sun, k); const base = lerp(a.si, b.si, k); this.sun.intensity = base * lerp(1, 0.42, cloud) + this.flash * (reducedFlash ? 0.4 : 5); mix(this.hemi.color, a.amb, b.amb, k); this.hemi.groundColor.copy(this.hemi.color).multiplyScalar(0.35); this.hemi.intensity = lerp(a.ai, b.ai, k) * lerp(0.9, 1.1, cloud) + this.flash * (reducedFlash ? 0.05 : 0.7); this.scene.environmentIntensity = lerp(1.6, 0.8, night); (this.scene.background as Color).copy(G.uSkyTop.value); this.uSunDir.value.copy(d); this.uSunCol.value.copy(this.sun.color).multiplyScalar(day ? 1 : 0.35);
+    mix(this.sun.color, a.sun, b.sun, k); const base = lerp(a.si, b.si, k); this.sun.intensity = base * lerp(1, 0.42, cloud) + this.flash * (reducedFlash ? 0.4 : 5); mix(this.hemi.color, a.amb, b.amb, k); this.hemi.groundColor.copy(this.hemi.color).multiplyScalar(0.35); this.fill = damp(this.fill, this.workLight * night, 5, dt); this.hemi.intensity = lerp(a.ai, b.ai, k) * (1 + this.fill * 1.3) * lerp(0.9, 1.1, cloud) + this.flash * (reducedFlash ? 0.05 : 0.7); this.scene.environmentIntensity = lerp(1.6, 0.8, night); (this.scene.background as Color).copy(G.uSkyTop.value); this.uSunDir.value.copy(d); this.uSunCol.value.copy(this.sun.color).multiplyScalar(day ? 1 : 0.35);
     // Shadow frustum follows the view and snaps so edges do not crawl.
     const span = clamp(dist * 0.62, 45, 190), sn = span / 24, x = Math.round(focus.x / sn) * sn, z = Math.round(focus.z / sn) * sn; if (Math.abs(this.snap.x - x) + Math.abs(this.snap.z - z) + Math.abs(this.snap.y - span) > span * 0.03 || this.lastSun.distanceToSquared(d) > 0.00004) {
       this.snap.set(x, span, z); this.lastSun.copy(d); this.sun.target.position.set(x, 0, z); this.sun.position.set(x, 0, z).addScaledVector(d, 220); const c = this.sun.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.updateProjectionMatrix(); this.sun.target.updateMatrixWorld(); this.shadowsDirty = true; }

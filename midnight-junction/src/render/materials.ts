@@ -43,7 +43,7 @@ export function patchStandard(m: MeshStandardMaterial, o: UberOptions, hooks: { 
       .replace('#include <roughnessmap_fragment>', `${hooks.surface}\nfloat roughnessFactor = sRough;`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = sMetal;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(wn, 0.)).xyz);')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += sEmit;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += sEmit + diffuseColor.rgb * vec3(.46, .60, .92) * max(wn.y, 0.) * uNight * (1. - uStudio) * (.16 + .40 * uWork);')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${LIT.replace('PEOPLE', o.people ? 'reflectedLight.indirectDiffuse += E * pow(clamp(1. - dot(wn, V), 0., 1.), 3.) * .14 + E * material.diffuseContribution * .08;' : '')}`)
       .replace('#include <fog_fragment>', 'if (any(isnan(gl_FragColor.rgb))) gl_FragColor.rgb = vec3(0.); gl_FragColor.rgb = applyFog(min(gl_FragColor.rgb, vec3(24.)), vWP, vLF);');
   };

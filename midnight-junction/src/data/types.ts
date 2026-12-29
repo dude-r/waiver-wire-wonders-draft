@@ -19,6 +19,8 @@ interface BaseDef {
   /** Procedural builder. A definition may instead name a GLB in `model`. */
   build: (kit: Kit, level: number) => void;
   model?: string;
+  /** Lights, seats and signs added on top of a GLB. */
+  dress?: (kit: Kit, level: number) => void;
 }
 
 export interface BusinessStats {

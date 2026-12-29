@@ -11,7 +11,7 @@ export const G = {
   uSkyTop: u(new Color(0x05070c)), uSkyLow: u(new Color(0x141a24)),
   uFocus: u(new Vector3()), uCamDir: u(new Vector3(0, -1, 0)), uCamDist: u(140),
   /** 1 when the view is close enough that player buildings in the foreground should dissolve. */
-  uNear: u(0),
+  uNear: u(0), uWork: u(0),
   /** 1 while rendering catalog thumbnails, which have no light field. */
   uStudio: u(0),
   uSignMap: u<unknown>(null), uRoomMap: u<unknown>(null),
@@ -21,7 +21,7 @@ export type Shared = typeof G;
 
 /** GLSL shared by all materials: light field lookup, emissive animation, fog. */
 export const COMMON = /* glsl */ `
-uniform float uTime, uNight, uWet, uRain, uFlash, uLFGain, uFogDensity, uFogStart, uStudio, uCamDist;
+uniform float uTime, uNight, uWet, uRain, uFlash, uLFGain, uFogDensity, uFogStart, uStudio, uCamDist, uWork;
 uniform sampler2D uLF0, uLF1; uniform vec4 uLFRect; uniform vec3 uFogColor, uSkyTop, uSkyLow, uFocus, uCamDir;
 float h11(float p){ p = fract(p * .1031); p *= p + 33.33; p *= p + p; return fract(p); }
 float h21(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -57,7 +57,8 @@ vec3 applyFog(vec3 c, vec3 p, vec3 E){
 
 /** Environment buildings between the camera and the point of interest dissolve so the view stays clear. */
 export const CUTAWAY = /* glsl */ `
-uniform float uNear;
-void cutNear(vec3 p){ if (uNear < .01) return; float t = dot(p - cameraPosition, uCamDir), th = max(uCamDist - 12., uCamDist * .5); if (smoothstep(th, th * .93, t) * uNear > h21(floor(gl_FragCoord.xy)) * .98 + .01) discard; }
-void cutaway(vec3 p){ cutNear(p); vec3 r = p - cameraPosition; float t = dot(r, uCamDir); float lat = length(r - uCamDir * t); float k = smoothstep(uCamDist * .80, uCamDist * .62, t) * smoothstep(uCamDist * .75, uCamDist * .5, lat); if (k > h21(floor(gl_FragCoord.xy)) * .98 + .01) discard; }
+uniform float uNear; uniform vec2 uRes;
+float ign(vec2 q) { return fract(52.9829189 * fract(dot(q, vec2(.06711056, .00583715)))); }
+void cutNear(vec3 p) { if (uNear < .01 || p.y < .7) return; float t = dot(p - cameraPosition, uCamDir); vec2 q = (gl_FragCoord.xy / uRes - .5) * vec2(uRes.x / uRes.y, 1.) * 2.; float th = max(uCamDist - 9., uCamDist * .55), k = smoothstep(th, th * .93, t) * smoothstep(.62, .58, length(q * vec2(.8, 1.))); k = max(k, smoothstep(.36, .31, t / uCamDist)); if (k * uNear > ign(gl_FragCoord.xy) * .98 + .01) discard; }
+void cutaway(vec3 p){ cutNear(p); vec3 r = p - cameraPosition; float t = dot(r, uCamDir); float lat = length(r - uCamDir * t); float k = smoothstep(uCamDist * .80, uCamDist * .62, t) * smoothstep(uCamDist * .75, uCamDist * .5, lat); if (k > ign(gl_FragCoord.xy) * .98 + .01) discard; }
 `;

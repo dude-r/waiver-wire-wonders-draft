@@ -144,6 +144,13 @@ export class Kit {
     this.tri(i, j, k); this.tri(i, k, l);
   }
 
+  /** Imported triangles, already in metres with y up. Colours are linear RGB, one per vertex. */
+  mesh(d: { position: ArrayLike<number>; normal: ArrayLike<number>; color: ArrayLike<number>; index: ArrayLike<number> }, m: Mat): void {
+    const base = this.pos.length / 3, n = d.position.length / 3;
+    for (let i = 0; i < n; i++) { const k = i * 3; this.vert([d.position[k]!, d.position[k + 1]!, d.position[k + 2]!], [d.normal[k]!, d.normal[k + 1]!, d.normal[k + 2]!], m); const c = (base + i) * 3; this.col[c] = d.color[k]!; this.col[c + 1] = d.color[k + 1]!; this.col[c + 2] = d.color[k + 2]!; }
+    for (let i = 0; i + 2 < d.index.length; i += 3) this.tri(base + d.index[i]!, base + d.index[i + 1]!, base + d.index[i + 2]!);
+  }
+
   // ---- solids -----------------------------------------------------------------------------------------------------
   /** Box sitting on y, centred on x/z. `bevel` chamfers the vertical and top edges so they catch light. */
   box(x: number, y: number, z: number, w: number, h: number, d: number, m: Mat, bevel = 0): void {

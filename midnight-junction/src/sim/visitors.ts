@@ -86,6 +86,8 @@ export class Visitors {
     this.list.length = 0; this.byId.clear(); this.taken.clear(); this.popups.length = 0; this.regulars.length = 0; this.traffic.fill(0); this.mood.fill(0);
     this.nav.congestion.fill(0); this.arrivals = this.departures = this.satisfied = 0; this.farewell = 0.6; this.surge = 1; this.beautyVersion = -1;
   }
+  /** Passengers off a train join the arrivals at the terminal, as far as the district has room. */
+  board(n: number): void { if (this.list.length < this.target * 1.15 && this.list.length < this.maxPopulation) this.spawnAcc += n; }
   get(id: number): Visitor | undefined { return this.byId.get(id); }
 
   // ---- gateways ---------------------------------------------------------------------------------------------------
