@@ -13,7 +13,7 @@ export function arcadeTower(k: Kit, level: number): void {
     k.prism(poly(-1.2), y0, y0 + floors * fh, M.steelDark, { top: false });
     for (let f = 0; f < floors; f++) {
       const y = y0 + f * fh, room = f === 0 ? Room.Claw : f % 3 === 1 ? Room.Arcade : f % 3 === 2 ? Room.Claw : Room.Club;
-      P.facetGlass(k, poly(-0.25), y + 0.35, fh - 1.05, { room, rw: 3.6, rh: fh - 0.6, depth: 5, lit: 1, bright: 1.35, cols: 4, rows: 2, recess: 0.02, skip: (i) => f === 0 && i === 0 });
+      P.facetGlass(k, poly(-0.25), y + 0.35, fh - 1.05, { room, rw: 3.6, rh: fh - 0.6, depth: 5, lit: 1, bright: 1.2, cols: 4, rows: 2, recess: 0.02, skip: (i) => f === 0 && i === 0 });
       k.prism(poly(0.25), y + fh - 0.75, y + fh, M.panelBlack, { bottom: true }); k.prism(poly(0.05), y, y + 0.35, M.panelBlack);
       const lc = f % 2 ? 0x7a5cff : 0xff3da6;
       k.tube(poly(0.3).map((p) => [p[0], y + fh - 0.7, p[1]] as const), 0.035, glow(lc, 5), 4, true);

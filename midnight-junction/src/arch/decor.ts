@@ -9,7 +9,7 @@ export function streetLamp(k: Kit): void {
     k.lathe(0, 0, 0, [[0.24, 0], [0.22, 0.5], [0.09, 0.7], [0.07, 5.2], [0.1, 5.25]], M.steelDark, 10);
     k.tube([[0, 5.1, 0], [0, 5.5, 0.12], [0, 5.65, 0.5], [0, 5.6, 1.1]], 0.05, M.steelDark, 6);
     k.lathe(0, 5.22, 1.15, [[0.34, 0], [0.3, 0.16], [0.08, 0.36], [0, 0.4]], M.steelDark, 12); k.lathe(0, 5.17, 1.15, [[0, 0], [0.27, 0.04]], glow(0xffbb70, 14), 12);
-    k.light(0, 4.4, 1.15, 0xffa655, 10, 15); k.beam(0, 5.15, 1.15, 0.28, 2.3, 5, 0xffa655, 0.13);
+    k.light(0, 4.4, 1.15, 0xffb676, 7.5, 13); k.beam(0, 5.15, 1.15, 0.28, 2.3, 5, 0xffa655, 0.13);
   });
 }
 export function bench(k: Kit): void {
@@ -30,8 +30,8 @@ export function maple(k: Kit): void {
   const r = 3.2; k.prism(circle(r, 28), 0, 0.62, M.concrete, { smooth: true, top: false }); k.prism(circle(r + 0.14, 28), 0.5, 0.66, M.concreteWarm, { smooth: true, bottom: true }); k.cap(circle(r - 0.4, 24), 0.67, M.soil, true);
   k.tube(arc3(r + 0.03, 0.1, 0, PI * 2, 28).slice(0, -1), 0.03, glow(P.WARM, 4), 4, true); for (let i = 0; i < 6; i++) { const a = (i / 6) * PI * 2; k.light(Math.sin(a) * (r + 0.5), 0.3, Math.cos(a) * (r + 0.5), P.WARM, 1.3, 5); }
   for (let i = 0; i < 9; i++) { const a = (i / 9) * PI * 2, q = r - 1; k.foliage(Math.sin(a) * q, 0.85, Math.cos(a) * q, 0.62, 0.34, M.leafDark, 34, 0.14); }
-  tree(k, 0, 0.6, 0, 6.4, 3, M.leafRed, 1250);
-  for (let i = 0; i < 4; i++) { const a = (i / 4) * PI * 2 + 0.6; k.cyl(Math.sin(a) * 1.2, 0.68, Math.cos(a) * 1.2, 0.1, 0.16, glow(0xffc27a, 9), 8); } k.light(0, 2.1, 0, 0xffa860, 13, 8);
+  tree(k, 0, 0.6, 0, 6.4, 3, tint(M.leafRed, 0x5e101a), 1250);
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * PI * 2 + 0.6; k.cyl(Math.sin(a) * 1.2, 0.68, Math.cos(a) * 1.2, 0.1, 0.16, glow(0xffc27a, 9), 8); } k.light(0, 2.1, 0, 0xffa860, 9, 8);
 }
 export function sapling(k: Kit): void {
   k.box(0, 0, 0, 1.7, 0.6, 1.7, M.concreteDark, 0.06); k.box(0, 0.56, 0, 1.45, 0.06, 1.45, M.soil); tree(k, 0, 0.6, 0, 4.4, 1.5, M.leafGreen, 460); k.cyl(0.5, 0.62, 0.5, 0.08, 0.1, glow(0xffc27a, 7), 6); k.light(0.4, 1.4, 0.5, 0xffc27a, 4, 5);

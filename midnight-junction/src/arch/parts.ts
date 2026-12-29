@@ -2,7 +2,7 @@ import { Glow, type Kit, Layer, M, type Mat, Pose, Room, type WindowOpts, arc3, 
 
 /** Reusable architectural components shared by every building. */
 
-export const WARM = 0xffa24d, AMBER = 0xffb866, TUNGSTEN = 0xff8a3a, CYAN = 0x3fd8ff, CRIMSON = 0xff3528, MAGENTA = 0xff3da6, SOFT = 0xffe0b8, VIOLET = 0x9a5cff;
+export const WARM = 0xffad62, AMBER = 0xffc080, TUNGSTEN = 0xff9a50, CYAN = 0x3fd8ff, CRIMSON = 0xff3528, MAGENTA = 0xff3da6, SOFT = 0xffe0b8, VIOLET = 0x9a5cff;
 
 export function fanUnit(k: Kit, x: number, y: number, z: number, w: number, d: number, fans: number, h = 1.3): void {
   const m = tint(M.duct, 0x565a5f);

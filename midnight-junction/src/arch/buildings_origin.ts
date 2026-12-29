@@ -30,7 +30,9 @@ export function chromeDiner(k: Kit, level: number): void {
   k.prism(roundRect(W, D, r, 8, 0, cz), 0.42, 1.35, M.chromeRib, { smooth: true, top: false });
   k.prism(roundRect(W + 0.1, D + 0.1, r, 8, 0, cz), 1.3, 1.42, M.chrome, { smooth: true });
   // Interior: floor, counter, booths and pendants are real geometry seen through open glazing.
-  k.prism(roundRect(W - 0.3, D - 0.3, r, 6, 0, cz), 0.42, 0.72, tint(M.tileRed, 0x8c8478));
+  k.prism(roundRect(W - 0.3, D - 0.3, r, 6, 0, cz), 0.42, 0.72, tint(M.tileRed, 0x2a2422));
+  for (let i = 0; i < 26; i++) for (let j = 0; j < 7; j++) if ((i + j) % 2 && Math.abs(-9.6 + i * 0.77) < 9.6) k.box(-9.6 + i * 0.77, 0.715, cz - 2.2 + j * 0.77, 0.76, 0.02, 0.76, tint(M.tileWhite, 0x8f8a80));
+  for (const x of [-5.6, -1.4, 3.4]) k.crew(x, 0.72, cz - 2.2, 0); k.crew(6.6, 0.72, cz + 0.2, 1.2);
   k.box(0, 0.7, cz - 2.9, 17, 2.6, 0.2, tint(M.tileTeal, 0x4a6a62)); k.box(0, 1.9, cz - 2.75, 15, 0.06, 0.3, M.chrome);
   k.box(0, 2.35, cz - 2.75, 14.6, 0.5, 0.05, glow(0xffd9a0, 2.2));
   for (let i = 0; i < 22; i++) k.cyl(-7 + i * 0.66, 1.96, cz - 2.72, 0.06, 0.24, tint(M.white, [0xb86a2a, 0x6a2a1a, 0xcab98a][i % 3]!), 6);
@@ -38,13 +40,13 @@ export function chromeDiner(k: Kit, level: number): void {
   for (let i = 0; i < 9; i++) { const x = -6.4 + i * 1.6; P.stool(k, x, 0.72, cz - 0.72); if (i % 2 === 0) k.spot(x, 0.95, cz - 0.72, PI, Pose.Sit); }
   for (let i = 0; i < 7; i++) {
     const x = -8.3 + i * 2.76; if (Math.abs(x) < 1.2) continue;
-    k.box(x, 0.72, cz + 2.1, 0.95, 0.74, 1.5, tint(M.white, 0xc9b79a)); k.box(x, 1.44, cz + 2.1, 1.05, 0.05, 1.7, M.chrome);
+    k.box(x, 0.72, cz + 2.1, 0.95, 0.74, 1.5, tint(M.steel, 0x5a5550)); k.box(x, 1.44, cz + 2.1, 1.05, 0.05, 1.7, tint(M.white, 0xb8a88c)); for (const [px, pz] of [[-0.25, 0.35], [0.24, -0.3], [-0.2, -0.45]] as const) { k.cyl(x + px, 1.49, cz + 2.1 + pz, 0.15, 0.03, M.white, 10); k.cyl(x + px * 0.2, 1.49, cz + 2.1 + pz * 1.3, 0.045, 0.13, tint(M.white, 0x8a3a1a), 6); }
     for (const s of [-1, 1]) { k.box(x + s * 0.98, 0.72, cz + 2.1, 0.5, 0.46, 1.6, M.leather, 0.05); k.box(x + s * 1.24, 0.72, cz + 2.1, 0.16, 1.12, 1.6, M.leather, 0.05); }
     k.spot(x - 0.92, 0.75, cz + 2.2, PI / 2, Pose.Sit); k.spot(x + 0.92, 0.75, cz + 1.9, -PI / 2, Pose.Sit);
     k.rod([x, 2.55, cz + 2.1], [x, 3.3, cz + 2.1], 0.015, M.steelDark, 3); k.lathe(x, 2.3, cz + 2.1, [[0.26, 0], [0.24, 0.1], [0.08, 0.26], [0, 0.28]], glow(0xffb765, 5), 10);
-    k.light(x, 2.1, cz + 2.1, WARMTH, 2.6, 6);
+    k.light(x, 2.1, cz + 2.1, WARMTH, 1.9, 5);
   }
-  for (let i = 0; i < 5; i++) k.light(-8 + i * 4, 2.6, cz - 0.6, WARMTH, 2.4, 7);
+  for (let i = 0; i < 5; i++) k.light(-8 + i * 4, 2.6, cz - 0.6, WARMTH, 1.7, 6);
   // Mullions.
   body.forEach((p, i) => { const q = body[(i + 1) % body.length]!; const l = Math.hypot(q[0] - p[0], q[1] - p[1]); const n = Math.max(1, Math.round(l / 1.38)); if (p[1] < cz - 2.9 && q[1] < cz - 2.9) return; for (let j = 0; j < n; j++) { const x = p[0] + ((q[0] - p[0]) * j) / n, z = p[1] + ((q[1] - p[1]) * j) / n; k.cyl(x, 1.4, z, 0.045, 1.95, M.chrome, 6, 0.045, false); } });
   // Fascia with triple neon, then stepped bullnose roof.
@@ -72,7 +74,7 @@ export function chromeDiner(k: Kit, level: number): void {
   k.vent(-8.6, 10.8, cz - 0.6, 1.8, 9); P.fanUnit(k, 3.5, 4.95, cz - 1.2, 3, 1.5, 2, 0.9);
   if (level >= 2) for (const x of [-8, -5.2, 5.2, 8]) P.bistro(k, x, 0, vz + 1.5, PI / 2);
 }
-const WARMTH = 0xffa552;
+const WARMTH = 0xffb46c;
 
 /** Two-storey corner cafe under a sawtooth roof. 3 x 3 cells. */
 export function coffeeHouse(k: Kit, level: number): void {
@@ -164,8 +166,7 @@ export function marketHall(k: Kit, level: number): void {
   for (let i = 0; i < N; i++) {
     const [z0, y0] = vault(i / N), [z1, y1] = vault((i + 1) / N), mid = i > 4 && i < N - 5;
     const n: [number, number, number] = [0, (z1 - z0), -(y1 - y0)]; const l = Math.hypot(n[1], n[2]);
-    k.quad([-W / 2, y1, z1], [-W / 2, y0, z0], [W / 2, y0, z0], [W / 2, y1, z1], mid ? { ...glow(0xffb566, 0.75), rough: 0.2 } : M.corrugated, [0, n[1] / l, n[2] / l]);
-    k.quad([W / 2, y1, z1], [W / 2, y0, z0], [-W / 2, y0, z0], [-W / 2, y1, z1], mid ? { ...glow(0xffb566, 0.75), rough: 0.2 } : M.corrugated, [0, n[1] / l, n[2] / l]);
+    const C = mid ? 14 : 1; for (let c = 0; c < C; c++) { const xa = -W / 2 + (W * c) / C, xb = -W / 2 + (W * (c + 1)) / C, mt = mid ? { ...glow(k.rng.pick([0xffb872, 0xe8a058, 0xffcb94]), k.rng.pick([0.1, 0.16, 0.3, 0.22, 0.5])), rough: 0.16 } : M.corrugated; k.quad([xa, y1, z1], [xa, y0, z0], [xb, y0, z0], [xb, y1, z1], mt, [0, n[1] / l, n[2] / l]); k.quad([xb, y1, z1], [xb, y0, z0], [xa, y0, z0], [xa, y1, z1], mt, [0, n[1] / l, n[2] / l]); }
   }
   for (let i = 0; i <= 14; i++) { const x = -W / 2 + (W * i) / 14; k.tube(Array.from({ length: 13 }, (_, j) => { const [z, y] = vault(j / 12); return [x, y + 0.07, z] as const; }), i % 2 ? 0.05 : 0.12, M.steelDark, 5); }
   for (const t of [0.31, 0.4, 0.5, 0.6, 0.69]) { const [z, y] = vault(t); k.rod([-W / 2, y + 0.08, z], [W / 2, y + 0.08, z], 0.06, M.steelDark, 5); }
@@ -281,8 +282,8 @@ export function foodPavilion(k: Kit, level: number): void {
     k.box(0, 0, -d / 2 + 0.3, w - 0.3, 0.95, 0.6, M.steel); k.box(-w * 0.2, 0.95, -d / 2 + 0.3, 1.1, 0.08, 0.5, glow(0xff5a1a, 2.2, Glow.Flicker)); k.box(w * 0.24, 0.95, -d / 2 + 0.3, 0.8, 0.35, 0.5, M.chrome, 0.03); k.cyl(w * 0.24, 1.3, -d / 2 + 0.3, 0.22, 0.3, M.chrome, 10); k.vent(w * 0.1, 1.6, -d / 2 + 0.4, 0.9, 5);
     k.box(0, h - 0.5, -d / 2 + 0.02, w - 0.2, 0.36, 0.04, M.woodDark); 
     for (let i = 0; i < Math.round(w / 0.9); i++) { const sx = -w / 2 + 0.5 + i * 0.9; P.stool(k, sx, 0, d / 2 + 0.55, M.wood, 0.6); if (i % 2 === 0) k.spot(sx, -0.08, d / 2 + 0.6, PI, Pose.Sit); }
-    for (let i = 0; i < 3; i++) { const lx = -w / 2 + ((i + 0.5) * w) / 3; k.lathe(lx, h - 0.35, 0.3, [[0.17, 0], [0.05, 0.16], [0, 0.18]], glow(0xffb560, 7), 8); k.light(lx, h - 0.7, 0.5, P.WARM, 3.6, 7); }
-    k.spot(0, 0, -0.2, 0, Pose.Lean);
+    for (let i = 0; i < 3; i++) { const lx = -w / 2 + ((i + 0.5) * w) / 3; k.lathe(lx, h - 0.35, 0.3, [[0.17, 0], [0.05, 0.16], [0, 0.18]], glow(0xffb560, 7), 8); k.light(lx, h - 0.7, 0.5, P.WARM, 2.6, 6); }
+    k.crew(-w * 0.2, 0, -0.2, 0); if (w > 4.5) k.crew(w * 0.24, 0, -0.35, 2.6); k.light(0, 1.5, 0, P.WARM, 1.6, 5);
     if (sgn) k.sign(sgn, 0, h + 0.1, d / 2 + 0.72, 0.62, { emit: 3, back: M.steelDark });
     P.lantern(k, -w / 2 - 0.25, h - 0.75, d / 2 + 0.5, 0.9); P.lantern(k, w / 2 + 0.25, h - 0.75, d / 2 + 0.5, 0.9);
   });

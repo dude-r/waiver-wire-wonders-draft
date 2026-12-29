@@ -70,6 +70,8 @@ export interface BuiltModel {
   beams: BufferGeometry | null;
   lights: LightDef[];
   spots: Spot[];
+  /** Places where employees stand while the business is open. */
+  staff: Spot[];
   steam: SteamDef[];
   bounds: Box3;
 }
@@ -86,6 +88,7 @@ export class Kit {
   readonly rng: Rng;
   readonly lights: LightDef[] = [];
   readonly spots: Spot[] = [];
+  readonly staff: Spot[] = [];
   readonly steam: SteamDef[] = [];
   private m = new Matrix4();
   private stack: Matrix4[] = [];
@@ -386,6 +389,7 @@ export class Kit {
     const p = this.point(x, y, z); const px = p.x, py = p.y, pz = p.z; const f = this.dir(Math.sin(ry), 0, Math.cos(ry));
     this.spots.push({ x: px, y: py, z: pz, ry: Math.atan2(f.x, f.z), pose });
   }
+  crew(x: number, y: number, z: number, ry: number, pose: Pose = Pose.Stand): void { this.spot(x, y, z, ry, pose); this.staff.push(this.spots.pop()!); }
   vent(x: number, y: number, z: number, size = 1, rise = 5): void { const p = this.point(x, y, z); this.steam.push({ x: p.x, y: p.y, z: p.z, size, rise }); }
 
   finish(): BuiltModel {
@@ -404,7 +408,7 @@ export class Kit {
       glass: geo({ position: [this.gp, 3], normal: [this.gn, 3], aUv: [this.gu, 2], aRoom: [this.gr, 4], aLit: [this.gx, 3] }, this.gi),
       signs: geo({ position: [this.sp, 3], uv: [this.su, 2], aSign: [this.sc, 3] }, this.si),
       beams: geo({ position: [this.bp, 3], aBeam: [this.bc, 4] }, this.bi),
-      lights: this.lights, spots: this.spots, steam: this.steam,
+      lights: this.lights, spots: this.spots, staff: this.staff, steam: this.steam,
     };
   }
 }

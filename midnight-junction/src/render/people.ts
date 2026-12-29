@@ -10,6 +10,9 @@ const enum C { Skin, Hair, Coat, Pants, Shoe, Canopy, Glow, Bag }
 /** Optional parts toggled per visitor. */
 const enum F { None = 0, Hat = 1, LongHair = 2, Coat = 4, Umbrella = 8, Pack = 16, Visor = 32, ShortHair = 64, Hood = 128 }
 
+/** What the crowd renderer needs to know about a person. Visitors satisfy it; so do staff. */
+export type Actor = Pick<Visitor, 'id' | 'x' | 'y' | 'z' | 'px' | 'py' | 'pz' | 'heading' | 'pHeading' | 'pose' | 'hidden' | 'umbrella' | 'moving'> & { person: Pick<Visitor['person'], 'seed' | 'home'> };
+
 type Ring = [y: number, rx: number, rz: number, cx?: number, cz?: number];
 
 /** Lofted human figure, about 1.75 m tall, built from elliptical sections so silhouettes stay natural. */
@@ -64,7 +67,7 @@ void pose(inout vec3 p, inout vec3 n){
   p.y -= sit * .47;
 }`;
 const COLOR = /* glsl */ `
-  { float c = aPart.x; vec3 k = c < .5 ? aC2.rgb : c < 1.5 ? vec3(aC2.w * .16, aC2.w * .10, aC2.w * .06) + .006 : c < 2.5 ? aC0.rgb : c < 3.5 ? aC1.rgb : c < 4.5 ? vec3(.012) : c < 5.5 ? mix(aC0.rgb * .5, vec3(.014, .016, .022), step(.35, fract(aC1.w * 7.))) : c < 6.5 ? vec3(.05,.7,1.) : aC1.rgb * .7 + .01; if (c > 5.5 && c < 6.5 && aC1.w > .5) k = vec3(1.,.12,.45); vPC = vec4(k, c > 5.5 && c < 6.5 ? 5. : 0.); }`;
+  { float c = aPart.x; vec3 k = c < .5 ? aC2.rgb * .9 : c < 1.5 ? vec3(aC2.w * .16, aC2.w * .10, aC2.w * .06) + .006 : c < 2.5 ? aC0.rgb * 1.4 + .010 : c < 3.5 ? aC1.rgb * 1.6 + .008 : c < 4.5 ? vec3(.012) : c < 5.5 ? mix(aC0.rgb * .5, vec3(.014, .016, .022), step(.35, fract(aC1.w * 7.))) : c < 6.5 ? vec3(.05,.7,1.) : aC1.rgb * .7 + .01; if (c > 5.5 && c < 6.5 && aC1.w > .5) k = vec3(1.,.12,.45); vPC = vec4(k, c > 5.5 && c < 6.5 ? 5. : 0.); }`;
 const VBEGIN = `transformed = pp; ${COLOR}`;
 
 /** All visitors in two instanced draw calls. Limb motion happens on the GPU; the CPU only writes transforms. */
@@ -84,16 +87,16 @@ export class People {
     this.shadows = new InstancedMesh(disc, sm, max); this.shadows.instanceMatrix.setUsage(DynamicDrawUsage); this.shadows.frustumCulled = false; this.shadows.layers.set(1); this.shadows.renderOrder = 1;
   }
 
-  private appearance(v: Visitor): { c0: number[]; c1: number[]; c2: number[]; scale: number; girth: number; flags: number } {
+  private appearance(v: Actor): { c0: number[]; c1: number[]; c2: number[]; scale: number; girth: number; flags: number } {
     let k = this.look.get(v.id); if (k) return k; const R = new Rng(v.person.seed), d = dimension(v.person.home), hex = (h: number): number[] => { this.col.setHex(h); return [this.col.r, this.col.g, this.col.b]; };
     const neo = v.person.home === 'neo', glow = R.chance(d.glow); let flags = 0; const r = R.next(); if (r < 0.16) flags |= F.Hat; else if (r < 0.28) flags |= F.Hood; const long = R.chance(0.42); if (!(flags & F.Hood)) flags |= long ? F.LongHair : F.ShortHair; if (R.chance(0.42)) flags |= F.Coat; if (R.chance(0.22)) flags |= F.Pack; if (glow) flags |= F.Visor;
     const accent = R.chance(0.13) ? hex(R.pick(d.accents.length ? d.accents : [0x553333])).map((c) => c * 0.35) : null, skin = hex(R.pick([0xe0b494, 0xc99a74, 0xa87652, 0x7a5238, 0x5a3a28, 0xd2a27e]));
     k = { c0: accent ?? hex(R.pick(d.coats.length ? d.coats : [0x222222])), c1: [...hex(R.pick([0x101216, 0x1a1c22, 0x23262e, 0x2a241f, 0x14181f, 0x38342e])), R.next()], c2: [...skin.map((c) => c * 0.85), neo && R.chance(0.2) ? 3 : R.next()], scale: R.range(0.92, 1.08), girth: R.range(0.92, 1.1), flags }; this.look.set(v.id, k); return k;
   }
 
-  update(list: readonly Visitor[], alpha: number, dt: number, t: number, focus: { x: number; z: number }, radius: number): number {
+  update(list: readonly Visitor[], staff: readonly Actor[], alpha: number, dt: number, t: number, focus: { x: number; z: number }, radius: number): number {
     let n = 0; const A = this.anim.array as Float32Array, c0 = this.c0.array as Float32Array, c1 = this.c1.array as Float32Array, c2 = this.c2.array as Float32Array, r2 = radius * radius;
-    for (const v of list) {
+    for (const group of [staff, list] as const) for (const v of group) {
       if (v.hidden || n >= this.max) continue; const x = lerp(v.px, v.x, alpha), y = lerp(v.py, v.y, alpha), z = lerp(v.pz, v.z, alpha); const dx = x - focus.x, dz = z - focus.z; if (dx * dx + dz * dz > r2) continue;
       let dh = v.heading - v.pHeading; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); const h = v.pHeading + dh * alpha, k = this.appearance(v), ph = (this.phase.get(v.id) ?? v.person.seed % 7) + dt * v.moving * 4.15 / k.scale; this.phase.set(v.id, ph);
       const c = Math.cos(h) * k.scale, s = Math.sin(h) * k.scale, e = this.m.elements; e[0] = c * k.girth; e[1] = 0; e[2] = -s * k.girth; e[3] = 0; e[4] = 0; e[5] = k.scale; e[6] = 0; e[7] = 0; e[8] = s * k.girth; e[9] = 0; e[10] = c * k.girth; e[11] = 0; e[12] = x; e[13] = y; e[14] = z; e[15] = 1; this.mesh.setMatrixAt(n, this.m);
@@ -102,7 +105,7 @@ export class People {
       e[0] = e[10] = 1.1; e[2] = e[8] = 0; e[5] = 1; e[13] = y + 0.03; this.shadows.setMatrixAt(n, this.m); n++;
     }
     this.mesh.count = this.shadows.count = n; this.mesh.instanceMatrix.needsUpdate = this.shadows.instanceMatrix.needsUpdate = this.anim.needsUpdate = this.c0.needsUpdate = true;
-    if (this.look.size > this.max * 3) { const live = new Set(list.map((v) => v.id)); for (const id of [...this.look.keys()]) if (!live.has(id)) { this.look.delete(id); this.phase.delete(id); } } return n;
+    if (this.look.size > this.max * 3) { const live = new Set([...list, ...staff].map((v) => v.id)); for (const id of [...this.look.keys()]) if (!live.has(id)) { this.look.delete(id); this.phase.delete(id); } } return n;
   }
   dispose(): void { this.mesh.geometry.dispose(); this.mesh.dispose(); this.shadows.geometry.dispose(); this.shadows.dispose(); }
 }

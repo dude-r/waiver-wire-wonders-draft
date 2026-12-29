@@ -18,7 +18,7 @@ export class Clock {
     return { hours, newDay };
   }
   /** 0 in daylight, 1 at night, with smooth dusk and dawn. */
-  static nightAt(h: number): number { return h > 12 ? smooth(17.6, 20.2, h) : 1 - smooth(5, 7.4, h); }
+  static nightAt(h: number): number { return h > 12 ? smooth(16.9, 19, h) : 1 - smooth(5.4, 7.4, h); }
   get night(): number { return Clock.nightAt(this.hour); }
   get visualHour(): number { return this.permanentNight ? 23.2 : this.hour; }
   get label(): string {

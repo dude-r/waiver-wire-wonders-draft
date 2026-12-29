@@ -10,6 +10,8 @@ export const G = {
   uFogColor: u(new Color(0x0b1119)), uFogDensity: u(0.0032), uFogStart: u(110),
   uSkyTop: u(new Color(0x05070c)), uSkyLow: u(new Color(0x141a24)),
   uFocus: u(new Vector3()), uCamDir: u(new Vector3(0, -1, 0)), uCamDist: u(140),
+  /** 1 when the view is close enough that player buildings in the foreground should dissolve. */
+  uNear: u(0),
   /** 1 while rendering catalog thumbnails, which have no light field. */
   uStudio: u(0),
   uSignMap: u<unknown>(null), uRoomMap: u<unknown>(null),
@@ -55,5 +57,7 @@ vec3 applyFog(vec3 c, vec3 p, vec3 E){
 
 /** Environment buildings between the camera and the point of interest dissolve so the view stays clear. */
 export const CUTAWAY = /* glsl */ `
-void cutaway(vec3 p){ vec3 r = p - cameraPosition; float t = dot(r, uCamDir); float lat = length(r - uCamDir * t); float k = smoothstep(uCamDist * .80, uCamDist * .62, t) * smoothstep(uCamDist * .75, uCamDist * .5, lat); if (k > h21(floor(gl_FragCoord.xy)) * .98 + .01) discard; }
+uniform float uNear;
+void cutNear(vec3 p){ if (uNear < .01) return; float t = dot(p - cameraPosition, uCamDir), th = max(uCamDist - 12., uCamDist * .5); if (smoothstep(th, th * .93, t) * uNear > h21(floor(gl_FragCoord.xy)) * .98 + .01) discard; }
+void cutaway(vec3 p){ cutNear(p); vec3 r = p - cameraPosition; float t = dot(r, uCamDir); float lat = length(r - uCamDir * t); float k = smoothstep(uCamDist * .80, uCamDist * .62, t) * smoothstep(uCamDist * .75, uCamDist * .5, lat); if (k > h21(floor(gl_FragCoord.xy)) * .98 + .01) discard; }
 `;

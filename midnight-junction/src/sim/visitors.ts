@@ -147,7 +147,7 @@ export class Visitors {
     const exit = this.exitField(this.gates[0]!);
     for (let k = 0; k < n && this.list.length < this.maxPopulation; k++) {
       const g = this.rng.pick(this.gates), v = this.make(this.newPerson(g.home), g.id); v.age = this.rng.range(0, v.limit * 0.7);
-      const b = open.length && this.rng.chance(0.42) ? this.rng.pick(open) : null, e = b && this.world.entities.get(b.id);
+      const b = open.length && this.rng.chance(0.5) ? this.rng.pick(open) : null, e = b && this.world.entities.get(b.id);
       if (b && e && b.inside < this.eco.capacity(b) * 0.85) {
         const door = doorCells(getDef(e.def), e.x, e.z, e.rot)[0]!; v.x = v.px = (door.x + 0.5) * CELL; v.z = v.pz = (door.z + 0.5) * CELL;
         v.goal = this.businessGoal(b.id); this.goInside(v, b, e); v.timer *= this.rng.next(); continue;

@@ -22,9 +22,9 @@ const SURFACE = /* glsl */ `
   vec4 nE = cellAt(ci + ivec2(1,0)), nW = cellAt(ci - ivec2(1,0)), nS = cellAt(ci + ivec2(0,1)), nN = cellAt(ci - ivec2(0,1));
   vec4 de = vec4(4. - fc.x, fc.x, 4. - fc.y, fc.y); // E W S N distances to the cell edge
   float layer = 8., sc = 4.; vec3 base = vec3(.030,.031,.034); float rgh = .82; float pud = .55; vec2 tuv = vWP.xz;
-  if (type > .5 && type < 1.5) { layer = 3.; base = vec3(.105,.100,.094); rgh = .55; pud = .42; }
+  if (type > .5 && type < 1.5) { layer = 3.; base = vec3(.078,.077,.077); rgh = .5; pud = .44; }
   else if (type > 1.5 && type < 2.5) { layer = 8.; base = vec3(.046,.046,.050); rgh = .5; pud = .72; }
-  else if (type > 2.5 && type < 3.5) { layer = 11.; sc = 6.; base = vec3(.092,.088,.084); rgh = .42; pud = .46; }
+  else if (type > 2.5 && type < 3.5) { layer = 11.; sc = 6.; base = vec3(.066,.066,.069); rgh = .36; pud = .48; }
   else if (type > 3.5) { layer = 10.; sc = 2.6; base = vec3(.030,.052,.024); rgh = .95; pud = .12; }
   else if (inside) { bool own = flag(cd, 1.) > .5; base = own ? vec3(.044,.042,.041) : vec3(.021,.022,.025); rgh = .88; pud = own ? .5 : .4; }
   vec4 dt = texture(uDetail, vec3(tuv / sc, layer)); vec4 mac = texture(uDetail, vec3(tuv / 37., 0.)); vec4 mac2 = texture(uDetail, vec3(tuv.yx / 13.7, 6.));
@@ -46,13 +46,13 @@ const SURFACE = /* glsl */ `
     if (north || d < 3.2) { vec4 pv = texture(uDetail, vec3(tuv / 4., 3.)); col = vec3(.075,.072,.068) * pv.r * 1.4 * (.7 + mac.r * .4); ro = .5 + (pv.g - .5) * .6; nxy = pv.ba * 2. - 1.; if (!north && d > 2.9) col = vec3(.13); } else if (d < 17.) { float ln = d - 10.; col *= 1.1; if (abs(abs(ln) - .16) < .05) col = vec3(.20,.13,.03); if (abs(abs(ln) - 3.6) < .06 && fract(along / 9.) < .4) col = vec3(.18); }
   }
   // Water: broad noise decides where puddles sit, fine detail breaks the edges.
-  float wn1 = vnoise(vWP.xz * .23 + 3.) * .55 + vnoise(vWP.xz * .81) * .3 + mac2.g * .3; float puddle = smoothstep(1.02 - pud * .72, 1.1 - pud * .72, wn1 + uWet * .28 - .14) * smoothstep(.2, .7, uWet); float damp = uWet * (type > 3.5 ? .3 : 1.);
-  col *= mix(1., .55, damp); ro = mix(ro, ro * .55 + .05, damp); ro = mix(ro, .035, puddle); nxy *= mix(1., .06, puddle) * mix(1., .55, damp); vec2 rip = uRain > .03 ? ripples(vWP.xz) * uRain * (.12 + .5 * puddle) * smoothstep(260., 90., length(vWP - cameraPosition)) : vec2(0.); nxy += rip;
+  float wn1 = vnoise(vWP.xz * .19 + 3.) * .42 + vnoise(vWP.xz * .71) * .28 + vnoise(vWP.xz * 2.3) * .13 + mac2.g * .32; float puddle = smoothstep(.98 - pud * .72, 1.20 - pud * .72, wn1 + uWet * .28 - .14) * smoothstep(.2, .7, uWet); float damp = uWet * (type > 3.5 ? .3 : 1.);
+  col *= mix(1., .55, damp); ro = mix(ro, ro * .55 + .05, damp); ro = mix(ro, .035, puddle); nxy *= mix(1., .08, puddle) * mix(1., .42, damp); vec2 rip = uRain > .03 ? ripples(vWP.xz) * uRain * (.12 + .5 * puddle) * smoothstep(260., 90., length(vWP - cameraPosition)) : vec2(0.); nxy += rip;
   wn = normalize(vec3(nxy.x, 2.1, nxy.y)); col *= ao; diffuseColor.rgb = col; sRough = ro; sMetal = 0.;
   if (uReflOn > .5) {
     vec4 pr = uReflMat * vec4(vWP, 1.); vec2 ruv = pr.xy / pr.w + wn.xz * vec2(.05, .09); float sp = mix(.0012, .062, smoothstep(.03, .6, ro)), lod = mix(0., 4.6, smoothstep(.03, .55, ro)); vec3 acc = vec3(0.); float ws = 0.;
-    for (int i = -3; i <= 3; i++) { float x = float(i) / 3., w = exp(-x * x * 1.8); vec2 uvv = clamp(ruv + vec2(sin(float(i) * 2.4) * sp * .10, x * sp), .002, .998); acc += min(textureLod(uReflMap, uvv, lod).rgb, vec3(7.)) * w; ws += w; }
-    vec3 V = normalize(cameraPosition - vWP); float fr = pow(1. - max(V.y, 0.), 3.); float k = mix(.035, .24, damp) * (1. - smoothstep(.45, .95, ro)) ; k = mix(k, .60, puddle); k = clamp(k * (.75 + fr * 1.6), 0., .95) * mix(.55, 1., ao);
+    for (int i = -3; i <= 3; i++) { float x = float(i) / 3., w = exp(-x * x * 1.8); vec2 uvv = clamp(ruv + vec2(sin(float(i) * 2.4) * sp * .10, x * sp), .002, .998); acc += min(textureLod(uReflMap, uvv, lod + .5).rgb, vec3(3.6)) * w; ws += w; }
+    vec3 V = normalize(cameraPosition - vWP); float fr = pow(1. - max(V.y, 0.), 3.); float k = mix(.035, .33, damp) * (1. - smoothstep(.5, 1., ro)) ; k = mix(k, .56, puddle); k = clamp(k * (.75 + fr * 1.6), 0., .95) * mix(.55, 1., ao);
     sEmit += acc / ws * k; diffuseColor.rgb *= 1. - k * .5;
   } else { vec3 V = normalize(vWP - cameraPosition), R = reflect(V, wn), E, D; lightField(vWP + R * 3.5, E, D); vec3 E2; lightField(vWP + R * 9., E2, D); float k = mix(.02, .10, damp); k = mix(k, .26, puddle); sEmit += (E * .6 + E2 * .6) * k; }
   if (uOverlayOn > .5 && inside) { vec2 ouv = vWP.xz / vec2(${(GRID_W * 4).toFixed(1)}, ${(GRID_H * 4).toFixed(1)}); float v = texture2D(uOverlay, ouv).r; float m = texture2D(uOverlay, ouv).g; vec3 oc = ramp(clamp(v, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, oc * .25, m * .85); sEmit = mix(sEmit * .35, oc * .55, m * .8); }
